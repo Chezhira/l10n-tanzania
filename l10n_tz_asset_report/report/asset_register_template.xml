@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_tz_asset_register">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wizard">
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <!-- ── REPORT HEADER ──────────────────────────── -->
+                        <div class="row mb-4">
+                            <div class="col-12 text-center">
+                                <h2>FIXED ASSET REGISTER</h2>
+                                <h4 t-esc="wizard.company_id.name"/>
+                                <p class="text-muted">
+                                    Period: <t t-esc="wizard.date_from"/> to
+                                    <t t-esc="wizard.date_to"/>
+                                    &amp;nbsp;|&amp;nbsp;
+                                    Currency: TZS
+                                    &amp;nbsp;|&amp;nbsp;
+                                    Status: <t t-esc="dict(wizard.fields_get(['asset_state_filter'])['asset_state_filter']['selection'])[wizard.asset_state_filter]"/>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- ── PER CATEGORY SECTION ───────────────────── -->
+                        <t t-set="categories" t-value="set(wizard.line_ids.mapped('asset_category_name'))"/>
+                        <t t-foreach="sorted(categories)" t-as="cat_name">
+
+                            <!-- Category heading -->
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <h5 class="bg-light p-2 border-bottom">
+                                        <strong t-esc="cat_name"/>
+                                    </h5>
+                                </div>
+                            </div>
+
+                            <!-- Asset detail table -->
+                            <table class="table table-sm table-bordered" style="font-size:9px;">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th rowspan="2" style="width:18%">Asset Name</th>
+                                        <th rowspan="2" style="width:7%">Date Acq.</th>
+                                        <th colspan="4" class="text-center">COST (TZS)</th>
+                                        <th colspan="4" class="text-center">ACCUMULATED DEPRECIATION (TZS)</th>
+                                        <th colspan="2" class="text-center">NBV (TZS)</th>
+                                        <th rowspan="2" t-if="wizard.show_tra_rates" style="width:5%">TRA Rate</th>
+                                        <th rowspan="2" style="width:6%">IFRS Life</th>
+                                        <th rowspan="2" style="width:5%">Status</th>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-right">Opening B/F</th>
+                                        <th class="text-right">Additions</th>
+                                        <th class="text-right">Disposals</th>
+                                        <th class="text-right">Closing C/F</th>
+                                        <th class="text-right">Opening B/F</th>
+                                        <th class="text-right">Charge</th>
+                                        <th class="text-right">Disposals</th>
+                                        <th class="text-right">Closing C/F</th>
+                                        <th class="text-right">Opening</th>
+                                        <th class="text-right">Closing</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="cat_lines" t-value="wizard.line_ids.filtered(lambda l: l.asset_category_name == cat_name)"/>
+                                    <t t-foreach="cat_lines" t-as="line">
+                                        <tr>
+                                            <td><t t-esc="line.asset_name"/></td>
+                                            <td><t t-esc="line.acquisition_date"/></td>
+                                            <td class="text-right"><t t-esc="'{:,.0f}'.format(line.cost_opening)"/></td>
+                                            <td class="text-right"><t t-esc="'{:,.0f}'.format(line.cost_additions)"/></td>
+                                            <td class="text-right">
+                                                <t t-if="line.cost_disposals">(<t t-esc="'{:,.0f}'.format(line.cost_disposals)"/>)</t>
+                                                <t t-else="">—</t>
+                                            </td>
+                                            <td class="text-right"><strong><t t-esc="'{:,.0f}'.format(line.cost_closing)"/></strong></td>
+                                            <td class="text-right">(<t t-esc="'{:,.0f}'.format(line.acc_dep_opening)"/>)</td>
+                                            <td class="text-right">(<t t-esc="'{:,.0f}'.format(line.dep_charge)"/>)</td>
+                                            <td class="text-right">
+                                                <t t-if="line.dep_disposals"><t t-esc="'{:,.0f}'.format(line.dep_disposals)"/></t>
+                                                <t t-else="">—</t>
+                                            </td>
+                                            <td class="text-right">(<strong><t t-esc="'{:,.0f}'.format(line.acc_dep_closing)"/></strong>)</td>
+                                            <td class="text-right"><t t-esc="'{:,.0f}'.format(line.nbv_opening)"/></td>
+                                            <td class="text-right"><strong><t t-esc="'{:,.0f}'.format(line.nbv_closing)"/></strong></td>
+                                            <td t-if="wizard.show_tra_rates" class="text-center">
+                                                <t t-if="line.tra_rate"><t t-esc="'{:.1f}%'.format(line.tra_rate)"/></t>
+                                                <t t-else="">N/A</t>
+                                            </td>
+                                            <td class="text-center"><t t-esc="line.ifrs_useful_life"/></td>
+                                            <td class="text-center"><t t-esc="line.asset_state"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+
+                                <!-- Category subtotal row -->
+                                <t t-set="cat_total" t-value="wizard.category_ids_result.filtered(lambda c: c.category_name == cat_name)"/>
+                                <tfoot t-if="cat_total">
+                                    <tr class="font-weight-bold bg-light">
+                                        <td colspan="2"><strong>Subtotal — <t t-esc="cat_name"/></strong></td>
+                                        <td class="text-right"><t t-esc="'{:,.0f}'.format(cat_total.cost_opening)"/></td>
+                                        <td class="text-right"><t t-esc="'{:,.0f}'.format(cat_total.cost_additions)"/></td>
+                                        <td class="text-right">
+                                            <t t-if="cat_total.cost_disposals">(<t t-esc="'{:,.0f}'.format(cat_total.cost_disposals)"/>)</t>
+                                            <t t-else="">—</t>
+                                        </td>
+                                        <td class="text-right"><strong><t t-esc="'{:,.0f}'.format(cat_total.cost_closing)"/></strong></td>
+                                        <td class="text-right">(<t t-esc="'{:,.0f}'.format(cat_total.acc_dep_opening)"/>)</td>
+                                        <td class="text-right">(<t t-esc="'{:,.0f}'.format(cat_total.dep_charge)"/>)</td>
+                                        <td class="text-right">
+                                            <t t-if="cat_total.dep_disposals"><t t-esc="'{:,.0f}'.format(cat_total.dep_disposals)"/></t>
+                                            <t t-else="">—</t>
+                                        </td>
+                                        <td class="text-right">(<strong><t t-esc="'{:,.0f}'.format(cat_total.acc_dep_closing)"/></strong>)</td>
+                                        <td class="text-right"><t t-esc="'{:,.0f}'.format(cat_total.nbv_opening)"/></td>
+                                        <td class="text-right"><strong><t t-esc="'{:,.0f}'.format(cat_total.nbv_closing)"/></strong></td>
+                                        <td t-if="wizard.show_tra_rates"/>
+                                        <td/><td/>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </t>
+
+                        <!-- ── GRAND TOTAL ────────────────────────────── -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <table class="table table-bordered" style="font-size:10px;">
+                                    <thead class="thead-dark">
+                                        <tr>
+                                            <th style="width:20%">GRAND TOTAL</th>
+                                            <th class="text-right">Cost B/F</th>
+                                            <th class="text-right">Additions</th>
+                                            <th class="text-right">Disposals</th>
+                                            <th class="text-right">Cost C/F</th>
+                                            <th class="text-right">Acc. Dep B/F</th>
+                                            <th class="text-right">Dep. Charge</th>
+                                            <th class="text-right">Dep. Disposals</th>
+                                            <th class="text-right">Acc. Dep C/F</th>
+                                            <th class="text-right">NBV Opening</th>
+                                            <th class="text-right">NBV Closing</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="font-weight-bold">
+                                            <td>All Asset Classes</td>
+                                            <td class="text-right"><t t-esc="'{:,.0f}'.format(wizard.total_cost_opening)"/></td>
+                                            <td class="text-right"><t t-esc="'{:,.0f}'.format(wizard.total_cost_additions)"/></td>
+                                            <td class="text-right">
+                                                <t t-if="wizard.total_cost_disposals">(<t t-esc="'{:,.0f}'.format(wizard.total_cost_disposals)"/>)</t>
+                                                <t t-else="">—</t>
+                                            </td>
+                                            <td class="text-right"><strong><t t-esc="'{:,.0f}'.format(wizard.total_cost_closing)"/></strong></td>
+                                            <td class="text-right">(<t t-esc="'{:,.0f}'.format(wizard.total_acc_dep_opening)"/>)</td>
+                                            <td class="text-right">(<t t-esc="'{:,.0f}'.format(wizard.total_dep_charge)"/>)</td>
+                                            <td class="text-right">
+                                                <t t-if="wizard.total_dep_disposals"><t t-esc="'{:,.0f}'.format(wizard.total_dep_disposals)"/></t>
+                                                <t t-else="">—</t>
+                                            </td>
+                                            <td class="text-right">(<strong><t t-esc="'{:,.0f}'.format(wizard.total_acc_dep_closing)"/></strong>)</td>
+                                            <td class="text-right"><t t-esc="'{:,.0f}'.format(wizard.total_nbv_opening)"/></td>
+                                            <td class="text-right"><strong><t t-esc="'{:,.0f}'.format(wizard.total_nbv_closing)"/></strong></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- ── FOOTER NOTE ────────────────────────────── -->
+                        <div class="row mt-3">
+                            <div class="col-12 text-muted" style="font-size:8px;">
+                                <p>
+                                    <strong>Note:</strong>
+                                    Depreciation rates shown are TRA allowable rates per Income Tax Act 2004 (as amended).
+                                    IFRS depreciation may differ based on assessed useful life.
+                                    Amounts in Tanzanian Shillings (TZS). Figures rounded to nearest TZS.
+                                    Generated: <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %B %Y %H:%M')"/>
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

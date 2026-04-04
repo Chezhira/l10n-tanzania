@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ─── WIZARD FORM VIEW ────────────────────────────────── -->
+        <record id="view_tz_asset_report_wizard_form" model="ir.ui.view">
+            <field name="name">tz.asset.report.wizard.form</field>
+            <field name="model">tz.asset.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Tanzania Fixed Asset Register">
+                    <sheet>
+                        <div class="oe_title">
+                            <h2>Fixed Asset Register Report</h2>
+                            <p class="text-muted">
+                                Produces a full asset schedule showing cost movement,
+                                accumulated depreciation, and NBV — aligned to TRA audit requirements.
+                            </p>
+                        </div>
+
+                        <group string="Report Period">
+                            <group>
+                                <field name="company_id"/>
+                                <field name="date_from" string="Period Start (B/F Date)"/>
+                                <field name="date_to" string="As At Date (C/F Date)"/>
+                            </group>
+                            <group>
+                                <field name="asset_state_filter"/>
+                                <field name="show_fully_depreciated"/>
+                                <field name="show_tra_rates"/>
+                            </group>
+                        </group>
+
+                        <group string="Filter by Category (optional)">
+                            <field name="category_ids" widget="many2many_tags"
+                                   placeholder="Leave blank for all categories"/>
+                        </group>
+
+                        <div class="alert alert-info" role="alert">
+                            <strong>TRA Note:</strong> This report uses the
+                            Tanzania Revenue Authority depreciation rates per
+                            Income Tax Act 2004 (as amended). IFRS useful lives
+                            are shown separately. Consult your tax advisor for
+                            deferred tax implications where rates differ.
+                        </div>
+                    </sheet>
+                    <footer>
+                        <button name="action_generate_report"
+                                string="Generate PDF Report"
+                                type="object"
+                                class="oe_highlight"/>
+                        <button string="Cancel" class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- ─── WIZARD ACTION ────────────────────────────────────── -->
+        <record id="action_tz_asset_report_wizard" model="ir.actions.act_window">
+            <field name="name">Fixed Asset Register</field>
+            <field name="res_model">tz.asset.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+    </data>
+</odoo>

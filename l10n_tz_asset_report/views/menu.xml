@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Add to Accounting > Reporting menu -->
+        <menuitem
+            id="menu_tz_asset_register"
+            name="Fixed Asset Register (TZ)"
+            parent="account.menu_finance_reports"
+            action="asset_report_wizard_views.action_tz_asset_report_wizard"
+            sequence="50"/>
+    </data>
+</odoo>

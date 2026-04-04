@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tz_asset_report_line_manager,tz.asset.report.line.manager,model_tz_asset_report_line,account.group_account_manager,1,1,1,1
+access_tz_asset_report_line_user,tz.asset.report.line.user,model_tz_asset_report_line,account.group_account_user,1,1,1,0
+access_tz_asset_report_category_manager,tz.asset.report.category.manager,model_tz_asset_report_category,account.group_account_manager,1,1,1,1
+access_tz_asset_report_category_user,tz.asset.report.category.user,model_tz_asset_report_category,account.group_account_user,1,1,1,0
+access_tz_asset_report_wizard_manager,tz.asset.report.wizard.manager,model_tz_asset_report_wizard,account.group_account_manager,1,1,1,1
+access_tz_asset_report_wizard_user,tz.asset.report.wizard.user,model_tz_asset_report_wizard,account.group_account_user,1,1,1,0

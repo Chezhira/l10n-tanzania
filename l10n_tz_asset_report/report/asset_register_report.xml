@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <report
+            id="action_tz_asset_register_report"
+            string="Tanzania Fixed Asset Register"
+            model="tz.asset.report.wizard"
+            report_type="qweb-pdf"
+            name="l10n_tz_asset_report.report_tz_asset_register"
+            file="l10n_tz_asset_report.report_tz_asset_register"
+            paperformat="paperformat_euro"
+            attachment_use="False"
+        />
+    </data>
+</odoo>
