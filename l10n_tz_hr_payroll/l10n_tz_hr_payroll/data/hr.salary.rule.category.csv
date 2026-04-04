@@ -1,0 +1,7 @@
+id,name,code,parent_id
+l10n_tz_cat_basic,Basic,TZ_BASIC,
+l10n_tz_cat_gross,Gross,TZ_GROSS,
+l10n_tz_cat_allowance,Allowances,TZ_ALW,
+l10n_tz_cat_employee_deduction,Employee Deductions,TZ_DED,
+l10n_tz_cat_employer_contribution,Employer Contributions,TZ_EMP,
+l10n_tz_cat_net,Net,TZ_NET,

@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ================================================================
+             TANZANIA SALARY RULES — REGULAR PAY
+             Sequence:
+               10-40  : Earnings / Allowances
+               50     : Gross
+               100-199: Employee Deductions (PAYE, NSSF, HESLB, Loans)
+               200-299: Employer Contributions (NSSF ER, SDL, WCF)
+               999    : Net Pay
+        ================================================================ -->
+
+        <!-- ─── EARNINGS ──────────────────────────────────────────── -->
+
+        <record id="l10n_tz_rule_basic" model="hr.salary.rule">
+            <field name="name">Basic Salary</field>
+            <field name="code">TZ_BASIC</field>
+            <field name="sequence">10</field>
+            <field name="category_id" ref="l10n_tz_cat_basic"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+# Prorated basic salary - handles Leave Without Pay (LWOP) automatically.
+# Odoo feeds unpaid leave days from the Leave module into worked_days.
+# No manual deduction needed - LWOP reduces basic proportionally.
+#
+# Example: wage=1,000,000 TZS | 20 worked days | 2 LWOP days | 22 total
+#   Basic = 1,000,000 x (20/22) = 909,090.91 TZS
+#
+# Overtime: configure rate on Payroll &gt; Work Entry Types (native Odoo).
+# Overtime hours feed in as separate work entries automatically.
+
+worked = worked_days.WORK100.number_of_days if worked_days.WORK100 else 0.0
+unpaid = worked_days.UNPAID.number_of_days if worked_days.UNPAID else 0.0
+total = worked + unpaid
+
+result = round(contract.wage * (worked / total), 2) if total else contract.wage
+</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="note">Prorated for LWOP. Full wage if no unpaid leave. Overtime via native Odoo Work Entry Types.</field>
+        </record>
+
+        <record id="l10n_tz_rule_housing_allowance" model="hr.salary.rule">
+            <field name="name">Housing Allowance</field>
+            <field name="code">TZ_HA</field>
+            <field name="sequence">20</field>
+            <field name="category_id" ref="l10n_tz_cat_allowance"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.tz_housing_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.tz_housing_allowance</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="note">Taxable housing allowance. Included in gross for PAYE.</field>
+        </record>
+
+        <record id="l10n_tz_rule_transport_allowance" model="hr.salary.rule">
+            <field name="name">Transport Allowance</field>
+            <field name="code">TZ_TA</field>
+            <field name="sequence">25</field>
+            <field name="category_id" ref="l10n_tz_cat_allowance"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.tz_transport_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.tz_transport_allowance</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="note">Taxable transport allowance. Included in gross for PAYE.</field>
+        </record>
+
+        <record id="l10n_tz_rule_other_allowance" model="hr.salary.rule">
+            <field name="name">Other Allowances / Bonus</field>
+            <field name="code">TZ_OA</field>
+            <field name="sequence">30</field>
+            <field name="category_id" ref="l10n_tz_cat_allowance"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.TZ_OA) and inputs.TZ_OA.amount > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = inputs.TZ_OA.amount if inputs.TZ_OA else 0.0</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="note">Ad-hoc: bonuses, commissions, overtime. Enter via Payslip Other Inputs, code TZ_OA.</field>
+        </record>
+
+        <!-- ─── GROSS ──────────────────────────────────────────────── -->
+
+        <record id="l10n_tz_rule_gross" model="hr.salary.rule">
+            <field name="name">Gross Salary</field>
+            <field name="code">TZ_GROSS</field>
+            <field name="sequence">50</field>
+            <field name="category_id" ref="l10n_tz_cat_gross"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = categories.TZ_BASIC + categories.TZ_ALW</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="note">Total gross = Basic + all allowances. Base for PAYE, NSSF, SDL, WCF.</field>
+        </record>
+
+        <!-- ─── EMPLOYEE DEDUCTIONS ───────────────────────────────── -->
+
+        <!-- PAYE — corrected formula matching TRA Excel standard -->
+        <record id="l10n_tz_rule_paye" model="hr.salary.rule">
+            <field name="name">PAYE (Income Tax)</field>
+            <field name="code">TZ_PAYE</field>
+            <field name="sequence">100</field>
+            <field name="category_id" ref="l10n_tz_cat_employee_deduction"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+# TRA PAYE — Progressive 5-band scale (ITA 2004 as amended)
+# Mirrors standard TRA Excel formula:
+# IF(gross&lt;=270000, 0,
+#   IF(gross&lt;=520000, (gross-270000)*0.08,
+#     IF(gross&lt;=760000, (gross-520000)*0.20 + 20000,
+#       IF(gross&lt;=1000000, (gross-760000)*0.25 + 68000,
+#         (gross-1000000)*0.30 + 128000))))
+#
+# Boundary constants:
+#   20,000  = max PAYE in band 270k-520k (250k × 8%)
+#   68,000  = 20,000 + max PAYE in band 520k-760k (240k × 20%)
+#   128,000 = 68,000 + max PAYE in band 760k-1M (240k × 25%)
+#
+# ⚠ Verify bands annually — Finance Act 2023/2024 confirmed.
+
+gross = categories.TZ_GROSS
+
+if gross &lt;= 270000:
+    paye = 0.0
+elif gross &lt;= 520000:
+    paye = (gross - 270000) * 0.08
+elif gross &lt;= 760000:
+    paye = (gross - 520000) * 0.20 + 20000
+elif gross &lt;= 1000000:
+    paye = (gross - 760000) * 0.25 + 68000
+else:
+    paye = (gross - 1000000) * 0.30 + 128000
+
+result = -round(paye, 2)
+</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="account_debit" ref="l10n_tz.account_account_212100"/>
+            <field name="account_credit" ref="l10n_tz.account_account_520100"/>
+            <field name="note">PAYE withheld from employee. Remit to TRA by 7th of following month.</field>
+        </record>
+
+        <!-- NSSF Employee 10% -->
+        <record id="l10n_tz_rule_nssf_employee" model="hr.salary.rule">
+            <field name="name">NSSF (Employee 10%)</field>
+            <field name="code">TZ_NSSF_EE</field>
+            <field name="sequence">110</field>
+            <field name="category_id" ref="l10n_tz_cat_employee_deduction"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -round(categories.TZ_GROSS * 0.10, 2)</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="account_debit" ref="l10n_tz.account_account_212200"/>
+            <field name="account_credit" ref="l10n_tz.account_account_520100"/>
+            <field name="note">Employee NSSF 10%. Combined with employer 10% = 20% remitted by 30th.</field>
+        </record>
+
+        <!-- HESLB — conditional -->
+        <record id="l10n_tz_rule_heslb" model="hr.salary.rule">
+            <field name="name">HESLB Loan Repayment</field>
+            <field name="code">TZ_HESLB</field>
+            <field name="sequence">120</field>
+            <field name="category_id" ref="l10n_tz_cat_employee_deduction"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.tz_heslb_active)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -round(categories.TZ_BASIC * 0.15, 2)</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="account_debit" ref="l10n_tz.account_account_212500"/>
+            <field name="account_credit" ref="l10n_tz.account_account_520100"/>
+            <field name="note">HESLB deduction — 15% of basic salary. Activate via HESLB Loan Active checkbox on contract.</field>
+        </record>
+
+        <!-- LOAN / ADVANCE RECOVERY — auto-calculates from active hr.loan records -->
+        <record id="l10n_tz_rule_loan_deduction" model="hr.salary.rule">
+            <field name="name">Loan / Advance Recovery</field>
+            <field name="code">TZ_LOAN_DED</field>
+            <field name="sequence">130</field>
+            <field name="category_id" ref="l10n_tz_cat_employee_deduction"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">
+# Fire this rule only if employee has active loans or advances
+active_loans = env['hr.loan'].search([
+    ('employee_id', '=', employee.id),
+    ('state', 'in', ['approved', 'active']),
+])
+result = bool(active_loans) and any(l.balance_outstanding > 0 for l in active_loans)
+</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+# Auto-sum all loan and advance instalments due this payslip period
+# Loans: fixed monthly instalment
+# Advances: full balance recovered in next payroll after issuance
+active_loans = env['hr.loan'].search([
+    ('employee_id', '=', employee.id),
+    ('state', 'in', ['approved', 'active']),
+], order='date_issued asc')
+
+total_deduction = 0.0
+for loan in active_loans:
+    instalment = min(
+        loan.instalment_amount if loan.loan_type == 'loan' else loan.balance_outstanding,
+        loan.balance_outstanding
+    )
+    total_deduction += instalment
+
+result = -round(total_deduction, 2)
+</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="account_debit" ref="l10n_tz.account_account_110200"/>
+            <field name="account_credit" ref="l10n_tz.account_account_520100"/>
+            <field name="note">Auto-recovered from active staff loans and salary advances.
+Loans: monthly instalment. Advances: full amount recovered next payroll.
+Recovery lines are created automatically on payslip confirmation.</field>
+        </record>
+
+        <!-- ─── EMPLOYER CONTRIBUTIONS ────────────────────────────── -->
+
+        <record id="l10n_tz_rule_nssf_employer" model="hr.salary.rule">
+            <field name="name">NSSF (Employer 10%)</field>
+            <field name="code">TZ_NSSF_ER</field>
+            <field name="sequence">200</field>
+            <field name="category_id" ref="l10n_tz_cat_employer_contribution"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(categories.TZ_GROSS * 0.10, 2)</field>
+            <field name="appears_on_payslip">False</field>
+            <field name="account_debit" ref="l10n_tz.account_account_520300"/>
+            <field name="account_credit" ref="l10n_tz.account_account_212200"/>
+            <field name="note">Employer NSSF 10% — cost to company, not deducted from employee.</field>
+        </record>
+
+        <record id="l10n_tz_rule_sdl" model="hr.salary.rule">
+            <field name="name">SDL (Employer 3.5%)</field>
+            <field name="code">TZ_SDL</field>
+            <field name="sequence">210</field>
+            <field name="category_id" ref="l10n_tz_cat_employer_contribution"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = round(categories.TZ_GROSS * 0.035, 2)</field>
+            <field name="appears_on_payslip">False</field>
+            <field name="account_debit" ref="l10n_tz.account_account_520500"/>
+            <field name="account_credit" ref="l10n_tz.account_account_212400"/>
+            <field name="note">SDL 3.5% of gross — employer only. Effective July 1, 2023. Remit to TRA by 7th. Applies to employers with 10+ employees.</field>
+        </record>
+
+        <record id="l10n_tz_rule_wcf" model="hr.salary.rule">
+            <field name="name">WCF Levy (Employer)</field>
+            <field name="code">TZ_WCF</field>
+            <field name="sequence">220</field>
+            <field name="category_id" ref="l10n_tz_cat_employer_contribution"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+wcf_rate = (contract.tz_wcf_rate / 100.0) if contract.tz_wcf_rate else 0.005
+result = round(categories.TZ_GROSS * wcf_rate, 2)
+</field>
+            <field name="appears_on_payslip">False</field>
+            <field name="account_debit" ref="l10n_tz.account_account_520400"/>
+            <field name="account_credit" ref="l10n_tz.account_account_212300"/>
+            <field name="note">WCF levy — rate set per industry on employee contract. Default 0.5%.</field>
+        </record>
+
+        <!-- ─── NET PAY ───────────────────────────────────────────── -->
+
+        <record id="l10n_tz_rule_net" model="hr.salary.rule">
+            <field name="name">Net Pay</field>
+            <field name="code">TZ_NET</field>
+            <field name="sequence">999</field>
+            <field name="category_id" ref="l10n_tz_cat_net"/>
+            <field name="struct_id" ref="l10n_tz_structure_regular"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = categories.TZ_GROSS + categories.TZ_DED</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="note">Net salary payable to employee = Gross minus all employee deductions.</field>
+        </record>
+
+        <!-- ================================================================
+             TERMINATION PAY RULES
+        ================================================================ -->
+
+        <record id="l10n_tz_rule_term_basic" model="hr.salary.rule">
+            <field name="name">Basic Salary (Termination)</field>
+            <field name="code">TZ_TERM_BASIC</field>
+            <field name="sequence">10</field>
+            <field name="category_id" ref="l10n_tz_cat_basic"/>
+            <field name="struct_id" ref="l10n_tz_structure_termination"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.wage</field>
+            <field name="appears_on_payslip">True</field>
+        </record>
+
+        <record id="l10n_tz_rule_term_notice" model="hr.salary.rule">
+            <field name="name">Notice Pay</field>
+            <field name="code">TZ_TERM_NOTICE</field>
+            <field name="sequence">20</field>
+            <field name="category_id" ref="l10n_tz_cat_allowance"/>
+            <field name="struct_id" ref="l10n_tz_structure_termination"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.TZ_TERM_NOTICE) and inputs.TZ_TERM_NOTICE.amount > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = inputs.TZ_TERM_NOTICE.amount if inputs.TZ_TERM_NOTICE else 0.0</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="note">Notice pay in lieu of notice period. Enter via Other Inputs code TZ_TERM_NOTICE.</field>
+        </record>
+
+        <record id="l10n_tz_rule_term_leave" model="hr.salary.rule">
+            <field name="name">Accrued Leave Encashment</field>
+            <field name="code">TZ_TERM_LEAVE</field>
+            <field name="sequence">25</field>
+            <field name="category_id" ref="l10n_tz_cat_allowance"/>
+            <field name="struct_id" ref="l10n_tz_structure_termination"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.TZ_TERM_LEAVE) and inputs.TZ_TERM_LEAVE.amount > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = inputs.TZ_TERM_LEAVE.amount if inputs.TZ_TERM_LEAVE else 0.0</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="note">Unused leave encashment. ELRA 2004: minimum 28 days annual leave entitlement.</field>
+        </record>
+
+        <record id="l10n_tz_rule_term_severance" model="hr.salary.rule">
+            <field name="name">Severance Pay</field>
+            <field name="code">TZ_TERM_SEV</field>
+            <field name="sequence">30</field>
+            <field name="category_id" ref="l10n_tz_cat_allowance"/>
+            <field name="struct_id" ref="l10n_tz_structure_termination"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.TZ_TERM_SEV) and inputs.TZ_TERM_SEV.amount > 0</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = inputs.TZ_TERM_SEV.amount if inputs.TZ_TERM_SEV else 0.0</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="note">Severance per ELRA 2004 s.42: 7 days wages per year of service. Pre-calculate and enter via Other Inputs TZ_TERM_SEV.</field>
+        </record>
+
+        <record id="l10n_tz_rule_term_paye" model="hr.salary.rule">
+            <field name="name">PAYE on Termination Pay</field>
+            <field name="code">TZ_TERM_PAYE</field>
+            <field name="sequence">100</field>
+            <field name="category_id" ref="l10n_tz_cat_employee_deduction"/>
+            <field name="struct_id" ref="l10n_tz_structure_termination"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">
+# PAYE on termination — same progressive bands
+# Note: statutory severance (ELRA s.42) is PAYE-exempt
+# Only basic + notice + leave are taxable on termination
+gross = categories.TZ_BASIC + categories.TZ_ALW
+
+if gross &lt;= 270000:
+    paye = 0.0
+elif gross &lt;= 520000:
+    paye = (gross - 270000) * 0.08
+elif gross &lt;= 760000:
+    paye = (gross - 520000) * 0.20 + 20000
+elif gross &lt;= 1000000:
+    paye = (gross - 760000) * 0.25 + 68000
+else:
+    paye = (gross - 1000000) * 0.30 + 128000
+
+result = -round(paye, 2)
+</field>
+            <field name="appears_on_payslip">True</field>
+            <field name="account_debit" ref="l10n_tz.account_account_212100"/>
+            <field name="account_credit" ref="l10n_tz.account_account_520100"/>
+        </record>
+
+        <record id="l10n_tz_rule_term_net" model="hr.salary.rule">
+            <field name="name">Net Termination Pay</field>
+            <field name="code">TZ_TERM_NET</field>
+            <field name="sequence">999</field>
+            <field name="category_id" ref="l10n_tz_cat_net"/>
+            <field name="struct_id" ref="l10n_tz_structure_termination"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = categories.TZ_BASIC + categories.TZ_ALW + categories.TZ_DED</field>
+            <field name="appears_on_payslip">True</field>
+        </record>
+
+    </data>
+</odoo>

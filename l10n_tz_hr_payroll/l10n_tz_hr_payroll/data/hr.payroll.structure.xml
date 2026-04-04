@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="l10n_tz_structure_regular" model="hr.payroll.structure">
+            <field name="name">Tanzania Regular Pay</field>
+            <field name="type_id" ref="l10n_tz_structure_type_employee"/>
+            <field name="country_id" ref="base.tz"/>
+            <field name="note">Standard monthly payroll. Covers basic salary, allowances,
+PAYE, NSSF, WCF, SDL, HESLB, and loan/advance recovery.
+Compliant with: ITA 2004, NSSF Act Cap 50, VET Act s.14, WCF Act Cap 263.</field>
+        </record>
+
+        <record id="l10n_tz_structure_termination" model="hr.payroll.structure">
+            <field name="name">Tanzania Termination Pay</field>
+            <field name="type_id" ref="l10n_tz_structure_type_employee"/>
+            <field name="country_id" ref="base.tz"/>
+            <field name="note">Final pay on cessation of employment.
+Includes notice pay, accrued leave encashment, severance (ELRA 2004 s.42: 7 days/year).</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Extend hr.contract form with Tanzania statutory fields -->
+        <record id="view_hr_contract_tz_form" model="ir.ui.view">
+            <field name="name">hr.contract.tz.form</field>
+            <field name="model">hr.contract</field>
+            <field name="inherit_id" ref="hr_payroll.hr_contract_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="inside">
+                    <page string="Tanzania Statutory" name="tz_statutory">
+                        <group string="Allowances (Taxable)">
+                            <field name="tz_housing_allowance"/>
+                            <field name="tz_transport_allowance"/>
+                        </group>
+                        <group string="Statutory Rates">
+                            <field name="tz_wcf_rate"
+                                   help="Workers Compensation Fund rate. Default 0.5% (office). Set per industry."/>
+                        </group>
+                        <group string="HESLB Loan Deduction">
+                            <field name="tz_heslb_active"
+                                   help="Tick if employee has active HESLB loan. Deduction = 15% of basic salary."/>
+                        </group>
+                        <group string="Loan &amp; Advance Summary" col="2">
+                            <field name="tz_total_loan_balance" readonly="1"/>
+                            <field name="tz_monthly_loan_deduction" readonly="1"/>
+                            <div colspan="2">
+                                <button name="%(action_hr_loan)d"
+                                        type="action"
+                                        string="View Loans &amp; Advances →"
+                                        class="btn btn-link"/>
+                            </div>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

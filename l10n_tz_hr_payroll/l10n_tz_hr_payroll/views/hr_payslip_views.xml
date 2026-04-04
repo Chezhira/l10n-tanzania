@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="l10n_tz_payslip_note" model="ir.ui.view">
+            <field name="name">l10n.tz.hr.payslip.form</field>
+            <field name="model">hr.payslip</field>
+            <field name="inherit_id" ref="hr_payroll.view_hr_payslip_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet" position="inside">
+                    <div class="alert alert-info" role="alert"
+                         groups="hr_payroll.group_hr_payroll_manager">
+                        <strong>🇹🇿 Tanzania Statutory Remittance Deadlines</strong>
+                        <ul class="mb-0 mt-1">
+                            <li><strong>PAYE + SDL</strong> → TRA by <strong>7th of following month</strong></li>
+                            <li><strong>NSSF (20% total)</strong> → NSSF by <strong>30th of following month</strong></li>
+                            <li><strong>WCF</strong> → WCF Tanzania per schedule</li>
+                            <li><strong>HESLB</strong> → HESLB monthly</li>
+                        </ul>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
