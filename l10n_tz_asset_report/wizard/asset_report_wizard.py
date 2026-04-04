@@ -50,9 +50,10 @@ class TzAssetReportWizard(models.TransientModel):
         required=True,
     )
     category_ids = fields.Many2many(
-        "account.asset.category",
-        string="Asset Categories",
-        help="Leave blank to include all categories.",
+        "account.account",
+        string="Asset Accounts (Categories)",
+        domain=[("account_type", "in", ["asset_fixed", "asset_non_current"])],
+        help="Filter by asset GL account (used as category). Leave blank to include all.",
     )
     show_fully_depreciated = fields.Boolean(
         string="Include Fully Depreciated Assets",
@@ -97,7 +98,7 @@ class TzAssetReportWizard(models.TransientModel):
             domain.append(("state", "=", self.asset_state_filter))
 
         if self.category_ids:
-            domain.append(("category_id", "in", self.category_ids.ids))
+            domain.append(("account_asset_id", "in", self.category_ids.ids))
 
         # Only assets acquired on or before the report date
         domain.append(("acquisition_date", "<=", self.date_to))
@@ -154,7 +155,13 @@ class TzAssetReportWizard(models.TransientModel):
         grand = defaultdict(float)
 
         for asset in assets:
-            category_name = asset.category_id.name if asset.category_id else "Uncategorised"
+            # In Odoo 17+, account.asset.category was removed.
+            # Assets are now grouped by their asset GL account (account_asset_id).
+            category_name = (
+                asset.account_asset_id.name
+                if asset.account_asset_id
+                else "Uncategorised"
+            )
 
             # ── Cost Movement ──────────────────────────────────────
             # Opening cost = original value if acquired before period start
@@ -167,9 +174,11 @@ class TzAssetReportWizard(models.TransientModel):
                 cost_additions = asset.original_value
 
             # Disposals during period (if asset disposed in period)
+            # disposal_date is set by Odoo when an asset is sold/disposed
             cost_disposals = 0.0
-            if asset.state == "close" and asset.disposal_date:
-                if self.date_from <= asset.disposal_date <= self.date_to:
+            disposal_date = getattr(asset, "disposal_date", None)
+            if asset.state == "close" and disposal_date:
+                if self.date_from <= disposal_date <= self.date_to:
                     cost_disposals = asset.original_value
 
             cost_closing = cost_opening + cost_additions - cost_disposals

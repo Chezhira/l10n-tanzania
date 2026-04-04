@@ -30,9 +30,9 @@
                             </group>
                         </group>
 
-                        <group string="Filter by Category (optional)">
+                        <group string="Filter by Asset Account / Category (optional)">
                             <field name="category_ids" widget="many2many_tags"
-                                   placeholder="Leave blank for all categories"/>
+                                   placeholder="Leave blank for all asset accounts"/>
                         </group>
 
                         <div class="alert alert-info" role="alert">
