@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ============================================================
+             CHART OF ACCOUNTS LOADER
+             This triggers the chart of accounts to load automatically
+             when a Tanzanian company installs the accounting module.
+        ============================================================ -->
+        <function model="account.chart.template" name="try_loading">
+            <value>l10n_tz</value>
+            <value model="res.company" search="[('chart_template', '=', False)]"/>
+        </function>
+    </data>
+</odoo>

@@ -1,0 +1,37 @@
+id,name,code_prefix_start,code_prefix_end,parent_id
+l10n_tz_group_1,Assets,1,1,
+l10n_tz_group_11,Current Assets,11,11,l10n_tz_group_1
+l10n_tz_group_110,Cash and Bank,110,110,l10n_tz_group_11
+l10n_tz_group_111,Trade Receivables,111,111,l10n_tz_group_11
+l10n_tz_group_112,Other Receivables,112,112,l10n_tz_group_11
+l10n_tz_group_113,Prepayments,113,113,l10n_tz_group_11
+l10n_tz_group_12,Inventory,12,12,l10n_tz_group_1
+l10n_tz_group_130,Biological Assets,130,130,l10n_tz_group_12
+l10n_tz_group_131,Raw Materials,131,131,l10n_tz_group_12
+l10n_tz_group_132,Finished Goods,132,132,l10n_tz_group_12
+l10n_tz_group_13,Non-Current Assets,13,13,l10n_tz_group_1
+l10n_tz_group_14,Property Plant & Equipment,14,14,l10n_tz_group_13
+l10n_tz_group_15,Accumulated Depreciation,15,15,l10n_tz_group_13
+l10n_tz_group_16,Intangible Assets,16,16,l10n_tz_group_13
+l10n_tz_group_17,Capital WIP,17,17,l10n_tz_group_13
+l10n_tz_group_2,Liabilities,2,2,
+l10n_tz_group_21,Current Liabilities,21,21,l10n_tz_group_2
+l10n_tz_group_210,Trade Payables,210,210,l10n_tz_group_21
+l10n_tz_group_211,VAT Control,211,211,l10n_tz_group_21
+l10n_tz_group_212,Statutory Payables,212,212,l10n_tz_group_21
+l10n_tz_group_213,Accruals,213,213,l10n_tz_group_21
+l10n_tz_group_22,Non-Current Liabilities,22,22,l10n_tz_group_2
+l10n_tz_group_3,Equity,3,3,
+l10n_tz_group_31,Share Capital,31,31,l10n_tz_group_3
+l10n_tz_group_32,Retained Earnings,32,32,l10n_tz_group_3
+l10n_tz_group_33,Reserves,33,33,l10n_tz_group_3
+l10n_tz_group_4,Income,4,4,
+l10n_tz_group_41,Revenue,41,41,l10n_tz_group_4
+l10n_tz_group_42,Other Income,42,42,l10n_tz_group_4
+l10n_tz_group_5,Expenses,5,5,
+l10n_tz_group_51,Cost of Sales,51,51,l10n_tz_group_5
+l10n_tz_group_52,Operating Expenses,52,52,l10n_tz_group_5
+l10n_tz_group_53,Payroll Expenses,53,53,l10n_tz_group_5
+l10n_tz_group_54,Finance Costs,54,54,l10n_tz_group_5
+l10n_tz_group_55,Depreciation & Amortisation,55,55,l10n_tz_group_5
+l10n_tz_group_56,Tax Expenses,56,56,l10n_tz_group_5

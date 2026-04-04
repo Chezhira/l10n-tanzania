@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Demo company for testing the Tanzania localization -->
+        <record id="partner_demo_company_tz" model="res.partner">
+            <field name="name">Demo Tanzania Company Ltd</field>
+            <field name="street">Samora Avenue</field>
+            <field name="city">Dar es Salaam</field>
+            <field name="country_id" ref="base.tz"/>
+            <field name="phone">+255 22 000 0000</field>
+            <field name="email">info@demo-tz.co.tz</field>
+            <field name="website">www.demo-tz.co.tz</field>
+            <!-- Replace with a real TIN format: 123-456-789 -->
+            <field name="vat">123456789</field>
+        </record>
+
+        <record id="demo_company_tz" model="res.company">
+            <field name="name">Demo Tanzania Company Ltd</field>
+            <field name="partner_id" ref="partner_demo_company_tz"/>
+            <field name="currency_id" ref="base.TZS"/>
+            <field name="country_id" ref="base.tz"/>
+        </record>
+
+        <function model="res.company" name="_onchange_country_id">
+            <value eval="[ref('demo_company_tz')]"/>
+        </function>
+    </data>
+</odoo>

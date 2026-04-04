@@ -1,0 +1,4 @@
+id,name,sequence,country_id
+l10n_tz_tax_group_vat,VAT,1,base.tz
+l10n_tz_tax_group_wht,Withholding Tax,2,base.tz
+l10n_tz_tax_group_not_taxable,Not Taxable,3,base.tz

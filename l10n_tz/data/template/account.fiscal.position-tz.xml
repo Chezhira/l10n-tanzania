@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ============================================================
+             TANZANIA FISCAL POSITIONS
+             Fiscal positions map taxes and accounts based on
+             the customer/supplier's VAT registration status.
+        ============================================================ -->
+
+        <!-- Standard: VAT Registered (Domestic) -->
+        <record id="l10n_tz_fiscal_position_local" model="account.fiscal.position">
+            <field name="name">Tanzania - VAT Registered (Domestic)</field>
+            <field name="country_id" ref="base.tz"/>
+            <field name="auto_apply">True</field>
+            <field name="vat_required">True</field>
+        </record>
+
+        <!-- Non-VAT Registered domestic supplier/customer -->
+        <record id="l10n_tz_fiscal_position_non_vat" model="account.fiscal.position">
+            <field name="name">Tanzania - Non-VAT Registered</field>
+            <field name="country_id" ref="base.tz"/>
+            <field name="auto_apply">False</field>
+            <field name="note">Apply to suppliers/customers not registered for VAT.
+WHT may still apply on certain payments (services, rent).
+Do not charge VAT on sales to unregistered buyers (retail).</field>
+        </record>
+
+        <!-- Export: Zero-rated (VAT Act s.6) -->
+        <record id="l10n_tz_fiscal_position_export" model="account.fiscal.position">
+            <field name="name">Export (Zero-Rated)</field>
+            <field name="auto_apply">False</field>
+            <field name="note">For export sales outside Tanzania.
+Apply VAT 0% zero-rated on sales.
+Maintain export documentation for TRA audit (EFD/VFD required).</field>
+            <!-- Remap standard 18% sales tax to 0% export -->
+            <field name="tax_ids">
+                <record model="account.fiscal.position.tax">
+                    <field name="tax_src_id" ref="l10n_tz_tax_vat_18_sale"/>
+                    <field name="tax_dest_id" ref="l10n_tz_tax_vat_0_export_sale"/>
+                </record>
+            </field>
+        </record>
+
+        <!-- Non-Resident / Foreign Supplier -->
+        <record id="l10n_tz_fiscal_position_nonresident" model="account.fiscal.position">
+            <field name="name">Non-Resident Service Provider</field>
+            <field name="auto_apply">False</field>
+            <field name="note">For non-resident suppliers providing services in Tanzania.
+WHT 15% applies on payments (no Double Tax Agreement).
+Check applicable DTA rate if supplier is from a treaty country.</field>
+            <!-- Remap 5% resident WHT to 15% non-resident WHT -->
+            <field name="tax_ids">
+                <record model="account.fiscal.position.tax">
+                    <field name="tax_src_id" ref="l10n_tz_tax_wht_5_services"/>
+                    <field name="tax_dest_id" ref="l10n_tz_tax_wht_15_nonresident"/>
+                </record>
+            </field>
+        </record>
+
+        <!-- VAT Exempt (e.g. government, NGO, donor-funded) -->
+        <record id="l10n_tz_fiscal_position_exempt" model="account.fiscal.position">
+            <field name="name">VAT Exempt (Government / NGO)</field>
+            <field name="auto_apply">False</field>
+            <field name="note">For VAT-exempt entities (government departments, certain NGOs with TRA exemption).
+Charge VAT-exempt on sales. Obtain exemption certificate from buyer.
+</field>
+            <field name="tax_ids">
+                <record model="account.fiscal.position.tax">
+                    <field name="tax_src_id" ref="l10n_tz_tax_vat_18_sale"/>
+                    <field name="tax_dest_id" ref="l10n_tz_tax_exempt_sale"/>
+                </record>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,126 @@
+id,name,code,account_type,group_id,reconcile,note
+account_account_110100,Trade Debtors,11010001,asset_receivable,l10n_tz_group_111,True,Main trade debtors control account
+account_account_110101,Intercompany Receivable,11010002,asset_receivable,l10n_tz_group_111,True,Intercompany debtors
+account_account_110200,Staff Loans & Advances,11020001,asset_current,l10n_tz_group_112,True,Employee salary advances and loans
+account_account_110300,VAT Input (Claimable),11030001,asset_current,l10n_tz_group_112,False,VAT paid on purchases - claimable input tax (TRA)
+account_account_110301,VAT Input (Non-Claimable),11030002,asset_current,l10n_tz_group_112,False,VAT paid on purchases - non-claimable (expense to P&L)
+account_account_110400,WHT Receivable,11040001,asset_current,l10n_tz_group_112,True,Withholding tax suffered on income - to recover from TRA
+account_account_110500,Prepaid Expenses,11050001,asset_current,l10n_tz_group_113,False,Prepayments and deposits
+account_account_110600,Other Receivables,11060001,asset_current,l10n_tz_group_112,True,Sundry debtors and other current assets
+account_account_110700,Deposits Paid,11070001,asset_current,l10n_tz_group_113,False,Refundable deposits paid to third parties
+account_account_111000,Petty Cash - TZS,11100001,asset_cash,l10n_tz_group_110,False,Petty cash fund in Tanzanian Shillings
+account_account_111001,Petty Cash - USD,11100002,asset_cash,l10n_tz_group_110,False,Petty cash fund in US Dollars
+account_account_111100,Bank - TZS Current,11110001,asset_cash,l10n_tz_group_110,False,Main TZS operating bank account
+account_account_111101,Bank - USD Current,11110002,asset_cash,l10n_tz_group_110,False,USD foreign currency bank account
+account_account_111200,Mobile Money - Mpesa,11120001,asset_cash,l10n_tz_group_110,False,M-Pesa merchant/bulk payment wallet
+account_account_111300,Bank - CRDB,11130001,asset_cash,l10n_tz_group_110,False,CRDB Bank account (rename as needed)
+account_account_111400,Bank - NBC,11140001,asset_cash,l10n_tz_group_110,False,NBC Bank account (rename as needed)
+account_account_111500,Bank - NMB,11150001,asset_cash,l10n_tz_group_110,False,NMB Bank account (rename as needed)
+account_account_120100,Biological Assets - Fish,12010001,asset_current,l10n_tz_group_130,False,Live fish stock - valued at WAC per IAS 41 (aquaculture)
+account_account_120101,Biological Assets - Honey,12010002,asset_current,l10n_tz_group_130,False,Honey in production - valued per IAS 41
+account_account_120200,Raw Materials,12020001,asset_current,l10n_tz_group_131,False,Raw material inventory at cost
+account_account_120201,Packaging Materials,12020002,asset_current,l10n_tz_group_131,False,Packaging and consumables inventory
+account_account_120300,Finished Goods,12030001,asset_current,l10n_tz_group_132,False,Finished goods inventory at cost
+account_account_120301,Goods in Transit,12030002,asset_current,l10n_tz_group_132,False,Stock in transit / goods in bond
+account_account_120400,Feed Inventory,12040001,asset_current,l10n_tz_group_131,False,Animal/fish feed stock
+account_account_120500,Spare Parts & Consumables,12050001,asset_current,l10n_tz_group_131,False,Maintenance spares and workshop consumables
+account_account_130100,Stock Valuation Account,13010001,asset_current,l10n_tz_group_12,False,Odoo inventory valuation account (do not post manually)
+account_account_140100,Land & Buildings,14010001,asset_non_current,l10n_tz_group_14,False,Land and building at cost
+account_account_140200,Leasehold Improvements,14020001,asset_non_current,l10n_tz_group_14,False,Improvements to leased premises at cost
+account_account_140300,Plant & Machinery,14030001,asset_non_current,l10n_tz_group_14,False,Plant and machinery at cost
+account_account_140400,Motor Vehicles,14040001,asset_non_current,l10n_tz_group_14,False,Motor vehicles at cost
+account_account_140500,Office Equipment & Furniture,14050001,asset_non_current,l10n_tz_group_14,False,Office equipment and furniture at cost
+account_account_140600,Computer Equipment,14060001,asset_non_current,l10n_tz_group_14,False,Computers and IT equipment at cost
+account_account_140700,Generator & Power Equipment,14070001,asset_non_current,l10n_tz_group_14,False,Generators and power infrastructure at cost
+account_account_140800,Cages & Aquaculture Infrastructure,14080001,asset_non_current,l10n_tz_group_14,False,Fish cages and aquaculture infrastructure at cost
+account_account_140900,Processing Equipment,14090001,asset_non_current,l10n_tz_group_14,False,Food/honey processing equipment at cost
+account_account_150100,Acc. Dep. - Land & Buildings,15010001,asset_non_current,l10n_tz_group_15,False,Accumulated depreciation on land and buildings
+account_account_150200,Acc. Dep. - Leasehold,15020001,asset_non_current,l10n_tz_group_15,False,Accumulated depreciation on leasehold improvements
+account_account_150300,Acc. Dep. - Plant & Machinery,15030001,asset_non_current,l10n_tz_group_15,False,Accumulated depreciation on plant and machinery
+account_account_150400,Acc. Dep. - Motor Vehicles,15040001,asset_non_current,l10n_tz_group_15,False,Accumulated depreciation on motor vehicles
+account_account_150500,Acc. Dep. - Office Equipment,15050001,asset_non_current,l10n_tz_group_15,False,Accumulated depreciation on office equipment
+account_account_150600,Acc. Dep. - Computer Equipment,15060001,asset_non_current,l10n_tz_group_15,False,Accumulated depreciation on computers
+account_account_150700,Acc. Dep. - Generator,15070001,asset_non_current,l10n_tz_group_15,False,Accumulated depreciation on generator/power equipment
+account_account_150800,Acc. Dep. - Cages & Aquaculture,15080001,asset_non_current,l10n_tz_group_15,False,Accumulated depreciation on cages and aquaculture infrastructure
+account_account_150900,Acc. Dep. - Processing Equipment,15090001,asset_non_current,l10n_tz_group_15,False,Accumulated depreciation on processing equipment
+account_account_160100,Intangible Assets - Software,16010001,asset_non_current,l10n_tz_group_16,False,Software licenses and ERP systems at cost
+account_account_160200,Acc. Amort. - Software,16020001,asset_non_current,l10n_tz_group_16,False,Accumulated amortisation on software
+account_account_170100,Capital Work in Progress,17010001,asset_non_current,l10n_tz_group_17,False,Assets under construction/installation - not yet in use
+account_account_210100,Trade Creditors,21010001,liability_payable,l10n_tz_group_210,True,Main trade creditors control account
+account_account_210101,Intercompany Payable,21010002,liability_payable,l10n_tz_group_210,True,Intercompany creditors
+account_account_210200,Goods Received Not Invoiced,21020001,liability_current,l10n_tz_group_210,True,GRNI accrual - stock received pending supplier invoice
+account_account_210300,Customer Deposits Received,21030001,liability_current,l10n_tz_group_213,False,Advance payments received from customers
+account_account_210400,Accrued Expenses,21040001,liability_current,l10n_tz_group_213,False,Accrued liabilities at period end
+account_account_210500,Other Payables,21050001,liability_current,l10n_tz_group_210,True,Sundry creditors and other current liabilities
+account_account_211100,VAT Output - Standard 18%,21110001,liability_current,l10n_tz_group_211,False,VAT collected on standard-rated sales (18%) - TRA payable
+account_account_211200,VAT Control Account,21120001,liability_current,l10n_tz_group_211,True,Net VAT position (output less input) - TRA monthly filing
+account_account_212100,PAYE Payable,21210001,liability_current,l10n_tz_group_212,False,Pay As You Earn - employee income tax withheld (TRA - due 7th)
+account_account_212200,NSSF Payable,21220001,liability_current,l10n_tz_group_212,False,National Social Security Fund contributions - 20% total (due 30th)
+account_account_212300,WCF Payable,21230001,liability_current,l10n_tz_group_212,False,Workers Compensation Fund levy payable
+account_account_212400,SDL Payable,21240001,liability_current,l10n_tz_group_212,False,Skills and Development Levy - 4.5% of gross payroll (TRA - due 7th)
+account_account_212500,HESLB Payable,21250001,liability_current,l10n_tz_group_212,False,Higher Education Students Loans Board deductions payable
+account_account_212600,WHT Payable - Services,21260001,liability_current,l10n_tz_group_212,True,Withholding tax on service fees (5%) - TRA payable
+account_account_212601,WHT Payable - Rent,21260002,liability_current,l10n_tz_group_212,True,Withholding tax on rent payments (10%) - TRA payable
+account_account_212602,WHT Payable - Dividends,21260003,liability_current,l10n_tz_group_212,True,Withholding tax on dividends (10%) - TRA payable
+account_account_212603,WHT Payable - Interest,21260004,liability_current,l10n_tz_group_212,True,Withholding tax on interest (10%) - TRA payable
+account_account_212604,WHT Payable - Non-Resident,21260005,liability_current,l10n_tz_group_212,True,Withholding tax on non-resident service providers (15%)
+account_account_220100,Long-Term Loans,22010001,liability_non_current,l10n_tz_group_22,False,Long-term bank loans and facilities
+account_account_220200,Shareholder Loans,22020001,liability_non_current,l10n_tz_group_22,False,Loans from shareholders/directors
+account_account_220300,Finance Lease Liability,22030001,liability_non_current,l10n_tz_group_22,False,Finance lease obligations (IFRS 16)
+account_account_310100,Ordinary Share Capital,31010001,equity,l10n_tz_group_31,False,Issued and paid-up share capital
+account_account_310200,Share Premium,31020001,equity,l10n_tz_group_31,False,Premium on share issue above par value
+account_account_320100,Retained Earnings,32010001,equity,l10n_tz_group_32,False,Accumulated retained profits/losses
+account_account_320200,Current Year Profit/Loss,32020001,equity_unaffected,l10n_tz_group_32,False,Current year earnings (auto-calculated by Odoo)
+account_account_330100,Revaluation Reserve,33010001,equity,l10n_tz_group_33,False,Asset revaluation surplus
+account_account_330200,Foreign Currency Translation Reserve,33020001,equity,l10n_tz_group_33,False,FX translation differences on foreign operations
+account_account_410100,Revenue - Product Sales,41010001,income,l10n_tz_group_41,False,Revenue from sale of products
+account_account_410200,Revenue - Services,41020001,income,l10n_tz_group_41,False,Revenue from provision of services
+account_account_410300,Revenue - Export Sales,41030001,income,l10n_tz_group_41,False,Revenue from export sales (zero-rated VAT)
+account_account_420100,Other Income,42010001,income_other,l10n_tz_group_42,False,Miscellaneous income
+account_account_420200,Foreign Exchange Gains,42020001,income_other,l10n_tz_group_42,False,Realised and unrealised FX gains
+account_account_420300,Gain on Asset Disposal,42030001,income_other,l10n_tz_group_42,False,Profit on disposal of fixed assets
+account_account_420400,Interest Income,42040001,income_other,l10n_tz_group_42,False,Interest received on deposits and loans
+account_account_420500,Grant Income,42050001,income_other,l10n_tz_group_42,False,Donor grants and government subsidies recognised as income
+account_account_510100,Cost of Sales - Products,51010001,expense,l10n_tz_group_51,False,Direct cost of goods sold
+account_account_510200,Cost of Sales - Fish/Aquaculture,51020001,expense,l10n_tz_group_51,False,Direct cost of fish/aquaculture produce sold (IAS 41)
+account_account_510300,Cost of Sales - Honey,51030001,expense,l10n_tz_group_51,False,Direct cost of honey produce sold (IAS 41)
+account_account_510400,Feed Costs,51040001,expense,l10n_tz_group_51,False,Fish/livestock feed consumed in production
+account_account_510500,Direct Labour - Production,51050001,expense,l10n_tz_group_51,False,Labour directly attributable to production
+account_account_510600,Production Overheads,51060001,expense,l10n_tz_group_51,False,Factory and site overheads allocated to cost of production
+account_account_510700,Inventory Write-off,51070001,expense,l10n_tz_group_51,False,Inventory losses, write-offs and adjustments
+account_account_520100,Staff Salaries,52010001,expense,l10n_tz_group_53,False,Gross salaries and wages - administrative staff
+account_account_520200,Staff Salaries - Management,52020001,expense,l10n_tz_group_53,False,Gross salaries - management and senior staff
+account_account_520300,NSSF Contribution - Employer,52030001,expense,l10n_tz_group_53,False,Employer NSSF contribution (10% of gross)
+account_account_520400,WCF Levy,52040001,expense,l10n_tz_group_53,False,Workers Compensation Fund employer levy
+account_account_520500,SDL Expense,52050001,expense,l10n_tz_group_53,False,Skills and Development Levy - 4.5% of gross payroll
+account_account_520600,Staff Medical & Welfare,52060001,expense,l10n_tz_group_53,False,Medical aid, welfare and other staff benefits
+account_account_520700,Staff Training,52070001,expense,l10n_tz_group_53,False,Training and professional development costs
+account_account_521000,Rent & Rates,52100001,expense,l10n_tz_group_52,False,Office and premises rent (subject to 10% WHT if paid to resident)
+account_account_521100,Electricity & Water,52110001,expense,l10n_tz_group_52,False,Utilities - electricity, water, sewerage
+account_account_521200,Repairs & Maintenance,52120001,expense,l10n_tz_group_52,False,Building and equipment repairs and maintenance
+account_account_521300,Motor Vehicle Running Costs,52130001,expense,l10n_tz_group_52,False,Fuel, vehicle maintenance and running costs
+account_account_521400,Travel & Accommodation,52140001,expense,l10n_tz_group_52,False,Business travel, accommodation and per diems
+account_account_521500,Communications - Phone & Internet,52150001,expense,l10n_tz_group_52,False,Telephone, mobile and internet costs
+account_account_521600,Office Supplies & Stationery,52160001,expense,l10n_tz_group_52,False,Office consumables and stationery
+account_account_521700,Professional Fees,52170001,expense,l10n_tz_group_52,False,Audit, legal, consultancy fees (subject to 5% WHT)
+account_account_521800,Insurance,52180001,expense,l10n_tz_group_52,False,Business insurance premiums
+account_account_521900,Advertising & Marketing,52190001,expense,l10n_tz_group_52,False,Marketing, advertising and promotions
+account_account_522000,Bank Charges,52200001,expense,l10n_tz_group_52,False,Bank service charges and transaction fees
+account_account_522100,Subscriptions & Licences,52210001,expense,l10n_tz_group_52,False,Software subscriptions, professional body fees and licences
+account_account_522200,Printing & Postage,52220001,expense,l10n_tz_group_52,False,Printing, copying and postage costs
+account_account_522300,Security Costs,52230001,expense,l10n_tz_group_52,False,Security and guarding services
+account_account_522400,Cleaning & Sanitation,52240001,expense,l10n_tz_group_52,False,Cleaning, sanitation and hygiene costs
+account_account_522500,Miscellaneous Expenses,52250001,expense,l10n_tz_group_52,False,Other operating expenses not classified above
+account_account_522600,VAT Expense (Non-Recoverable),52260001,expense,l10n_tz_group_52,False,Input VAT not claimable - expensed to P&L
+account_account_540100,Interest Expense,54010001,expense,l10n_tz_group_54,False,Interest on bank loans and overdrafts
+account_account_540200,Foreign Exchange Losses,54020001,expense,l10n_tz_group_54,False,Realised and unrealised FX losses
+account_account_540300,Finance Charges - Leases,54030001,expense,l10n_tz_group_54,False,Finance charges on IFRS 16 lease liabilities
+account_account_550100,Depreciation - Buildings,55010001,expense,l10n_tz_group_55,False,Depreciation charge on buildings
+account_account_550200,Depreciation - Plant & Machinery,55020001,expense,l10n_tz_group_55,False,Depreciation charge on plant and machinery
+account_account_550300,Depreciation - Motor Vehicles,55030001,expense,l10n_tz_group_55,False,Depreciation charge on motor vehicles
+account_account_550400,Depreciation - Office Equipment,55040001,expense,l10n_tz_group_55,False,Depreciation charge on office equipment
+account_account_550500,Depreciation - Computers,55050001,expense,l10n_tz_group_55,False,Depreciation charge on computer equipment
+account_account_550600,Depreciation - Cages & Aquaculture,55060001,expense,l10n_tz_group_55,False,Depreciation on fish cages and aquaculture infrastructure
+account_account_550700,Amortisation - Software,55070001,expense,l10n_tz_group_55,False,Amortisation charge on software and intangibles
+account_account_560100,Corporate Income Tax,56010001,expense,l10n_tz_group_56,False,Current year corporation tax (TRA - CIT at 30%)
+account_account_560200,Deferred Tax,56020001,expense,l10n_tz_group_56,False,Deferred tax charge/credit (IAS 12)
