@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
+    <data noupdate="1">
         <!-- ============================================================
              TANZANIA TAX DEFINITIONS
              Authority: Tanzania Revenue Authority (TRA)
@@ -20,6 +20,10 @@
 
              Note: WHT is a final tax for residents unless the
              recipient opts to include in their annual return.
+
+             Format: Odoo 17/18 unified repartition_line_ids with
+             document_type field (replaces deprecated
+             invoice_repartition_line_ids / refund_repartition_line_ids).
         ============================================================ -->
 
         <!-- ======================== -->
@@ -34,23 +38,29 @@
             <field name="description">VAT18S</field>
             <field name="tax_group_id" ref="l10n_tz_tax_group_vat"/>
             <field name="country_id" ref="base.tz"/>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_211100"/>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_211100"/>
+            <field name="repartition_line_ids">
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_211100"/>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_211100"/>
+                </record>
             </field>
         </record>
 
@@ -62,21 +72,27 @@
             <field name="description">VAT0E</field>
             <field name="tax_group_id" ref="l10n_tz_tax_group_vat"/>
             <field name="country_id" ref="base.tz"/>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
+            <field name="repartition_line_ids">
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                </record>
             </field>
         </record>
 
@@ -88,21 +104,27 @@
             <field name="description">VATEX</field>
             <field name="tax_group_id" ref="l10n_tz_tax_group_not_taxable"/>
             <field name="country_id" ref="base.tz"/>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
+            <field name="repartition_line_ids">
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                </record>
             </field>
         </record>
 
@@ -118,23 +140,29 @@
             <field name="description">VAT18P</field>
             <field name="tax_group_id" ref="l10n_tz_tax_group_vat"/>
             <field name="country_id" ref="base.tz"/>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_110300"/>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_110300"/>
+            <field name="repartition_line_ids">
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_110300"/>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_110300"/>
+                </record>
             </field>
         </record>
 
@@ -147,23 +175,29 @@
             <field name="tax_group_id" ref="l10n_tz_tax_group_vat"/>
             <field name="country_id" ref="base.tz"/>
             <!-- Non-claimable VAT goes straight to expense -->
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_110301"/>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_110301"/>
+            <field name="repartition_line_ids">
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_110301"/>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_110301"/>
+                </record>
             </field>
         </record>
 
@@ -175,21 +209,27 @@
             <field name="description">VAT0P</field>
             <field name="tax_group_id" ref="l10n_tz_tax_group_vat"/>
             <field name="country_id" ref="base.tz"/>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
+            <field name="repartition_line_ids">
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                </record>
             </field>
         </record>
 
@@ -206,23 +246,29 @@
             <field name="description">WHT5S</field>
             <field name="tax_group_id" ref="l10n_tz_tax_group_wht"/>
             <field name="country_id" ref="base.tz"/>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_212600"/>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_212600"/>
+            <field name="repartition_line_ids">
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_212600"/>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_212600"/>
+                </record>
             </field>
         </record>
 
@@ -235,23 +281,29 @@
             <field name="description">WHT10R</field>
             <field name="tax_group_id" ref="l10n_tz_tax_group_wht"/>
             <field name="country_id" ref="base.tz"/>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_212601"/>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_212601"/>
+            <field name="repartition_line_ids">
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_212601"/>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_212601"/>
+                </record>
             </field>
         </record>
 
@@ -264,23 +316,29 @@
             <field name="description">WHT10D</field>
             <field name="tax_group_id" ref="l10n_tz_tax_group_wht"/>
             <field name="country_id" ref="base.tz"/>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_212602"/>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_212602"/>
+            <field name="repartition_line_ids">
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_212602"/>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_212602"/>
+                </record>
             </field>
         </record>
 
@@ -293,23 +351,29 @@
             <field name="description">WHT10I</field>
             <field name="tax_group_id" ref="l10n_tz_tax_group_wht"/>
             <field name="country_id" ref="base.tz"/>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_212603"/>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_212603"/>
+            <field name="repartition_line_ids">
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_212603"/>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_212603"/>
+                </record>
             </field>
         </record>
 
@@ -322,23 +386,29 @@
             <field name="description">WHT15NR</field>
             <field name="tax_group_id" ref="l10n_tz_tax_group_wht"/>
             <field name="country_id" ref="base.tz"/>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="invoice_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_212604"/>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">base</field>
-            </field>
-            <field name="refund_repartition_line_ids">
-                <field name="factor_percent">100</field>
-                <field name="repartition_type">tax</field>
-                <field name="account_id" ref="account_account_212604"/>
+            <field name="repartition_line_ids">
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">invoice</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_212604"/>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">base</field>
+                </record>
+                <record model="account.tax.repartition.line">
+                    <field name="document_type">refund</field>
+                    <field name="factor_percent">100</field>
+                    <field name="repartition_type">tax</field>
+                    <field name="account_id" ref="account_account_212604"/>
+                </record>
             </field>
         </record>
 
