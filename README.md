@@ -2,21 +2,36 @@
 
 [![License: LGPL-3](https://img.shields.io/badge/License-LGPL_3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
 [![Odoo 18](https://img.shields.io/badge/Odoo-18.0-purple.svg)](https://www.odoo.com)
-[![Odoo 19](https://img.shields.io/badge/Odoo-19.0-purple.svg)](https://www.odoo.com)
 
 **Author:** Zahidah Murira
 **GitHub:** https://github.com/Chezhira
 **Contact:** ziddmurira@gmail.com
 
-The first open-source Tanzania localization suite for Odoo 18 & 19 — built by a Tanzanian finance professional with 20+ years of multi-entity, multi-currency experience across East Africa.
+An open-source Odoo accounting localization for Tanzania, with a chart of accounts covering agri-processing, aquaculture, intercompany transactions and mobile money, plus a companion fixed asset register.
 
 ---
 
-## Modules in this Repository
+## Compatibility and installation
+
+| Module | Version in the `main` manifest | Required Odoo modules |
+|--------|----------------------------------|-----------------------|
+| `l10n_tz` | 18.0.1.0.0 | `account` |
+| `l10n_tz_asset_report` | 18.0.1.0.0 | `account`, `account_asset` (Enterprise asset management), `l10n_tz` |
+
+The manifests target Odoo 18. Compatibility with Odoo 19 and 20 has yet to be verified for these modules.
+
+1. On self-hosted Odoo, clone this repository and add its root to `addons_path`. Restart Odoo. On Odoo.sh, add the repository to a project branch or include it as a Git submodule.
+2. In developer mode, go to **Apps → Update Apps List**.
+3. Install **Tanzania - Accounting**. For asset reporting, install **Tanzania - Fixed Asset Register Report** on a database with `account_asset` available.
+4. Review the company configuration in a test database before deploying. Generate the asset register from **Accounting → Reporting → Fixed Asset Register (TZ)**.
+
+Odoo.sh and self-hosted Odoo support custom modules. Odoo Online does not. [Odoo hosting documentation](https://www.odoo.com/documentation/18.0/administration/odoo_sh/getting_started/create.html)
+
+## Modules
 
 ### [`l10n_tz`](l10n_tz/) — Tanzania Accounting Localization
 
-The core fiscal localization for Tanzania, covering all TRA requirements.
+Accounting templates for Tanzanian companies, including a chart of accounts, VAT and withholding tax configurations, and fiscal positions.
 
 | What's included | Detail |
 |----------------|--------|
@@ -55,9 +70,9 @@ Tanzania-specific fixed asset register accessible from **Accounting → Reportin
 |----------------|--------|
 | PAYE | Progressive 5-band scale per ITA 2004 |
 | NSSF | Employee 10% + Employer 10% = 20% total |
-| SDL | 3.5% of gross — employer only (effective July 2023) |
+| SDL | Employer levy. See the statutory reference below and check the installed payroll rule before use. |
 | WCF | Industry-specific rate per contract |
-| HESLB | 15% of basic salary — conditional on active loan |
+| HESLB | Conditional deduction for an active student loan |
 | Loans & Advances | hr.loan model with instalment recovery and auto-close |
 | LWOP | Automatic basic salary proration for unpaid leave |
 | Termination pay | Notice, leave encashment, severance (ELRA 2004 s.42) |
@@ -66,20 +81,9 @@ Tanzania-specific fixed asset register accessible from **Accounting → Reportin
 
 ---
 
-## Statutory Rates Quick Reference
+## Statutory Reference
 
-| Statutory body | Rate | Remittance deadline |
-|---------------|------|---------------------|
-| TRA — VAT | 18% standard | 20th of following month |
-| TRA — PAYE | Progressive 0–30% | 7th of following month |
-| TRA — SDL | 3.5% of gross (employer) | 7th of following month |
-| TRA — WHT Services | 5% resident / 15% non-resident | 7th of following month |
-| TRA — WHT Rent/Dividends/Interest | 10% | 7th of following month |
-| NSSF | 20% total (10% each) | 30th of following month |
-| WCF | 0.5–2% by industry (employer) | Per WCF schedule |
-| HESLB | 15% of basic salary | Monthly |
-
-> Rates verified against Finance Act 2023/2024. Verify annually.
+The statutory rate for Skills and Development Levy (SDL) is 3.5% of gross monthly emoluments for employers within scope. See [section 14 of the Vocational Education and Training Act, Cap. 82](https://repository.mof.go.tz/server/api/core/bitstreams/c6b348c9-ef60-4a26-b685-d4f874e2f13f/content#page=12). Review the installed payroll rules and current statutory requirements before processing payroll.
 
 ---
 
@@ -89,7 +93,7 @@ Tanzania-specific fixed asset register accessible from **Accounting → Reportin
 |--------|---------|--------|
 | l10n_tz | Chart of Accounts, VAT, WHT, Fiscal Positions | ✅ Complete |
 | l10n_tz_asset_report | PDF Asset Register with TRA rates | ✅ Complete |
-| l10n_tz_hr_payroll | PAYE, NSSF, SDL, WCF, HESLB, Loans | ✅ Complete |
+| l10n_tz_hr_payroll | PAYE, NSSF, SDL, WCF, HESLB, Loans | Available in the separate payroll repository |
 | l10n_tz | EFDMS/VFD integration | 📋 Planned |
 | l10n_tz | TRA VAT return report | 📋 Planned |
 | l10n_tz_asset_report | Excel export | 📋 Planned |
@@ -97,7 +101,6 @@ Tanzania-specific fixed asset register accessible from **Accounting → Reportin
 | l10n_tz_hr_payroll | PAYE P9 annual report | 📋 Planned |
 | l10n_tz_hr_payroll | NSSF/SDL monthly return reports | 📋 Planned |
 | l10n_tz_bank | Bank statement importers (CRDB, NMB, NBC) | 📋 Planned |
-| All | Odoo 20 support | 📋 Sept 2026 |
 
 ---
 
