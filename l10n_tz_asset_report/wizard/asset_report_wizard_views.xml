@@ -35,6 +35,14 @@
                                    placeholder="Leave blank for all asset accounts"/>
                         </group>
 
+                        <group string="Group Excel Export">
+                            <field name="consolidation_company_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <field name="consolidation_currency_id"
+                                   required="consolidation_company_ids"
+                                   options="{'no_create': True}"/>
+                        </group>
+
                         <div class="alert alert-info" role="alert">
                             <strong>TRA Note:</strong> This report uses the
                             Tanzania Revenue Authority depreciation rates per
@@ -52,6 +60,11 @@
                                 string="Export Excel"
                                 type="object"
                                 class="btn-secondary"/>
+                        <button name="action_export_group_xlsx"
+                                string="Export Group Excel"
+                                type="object"
+                                class="btn-secondary"
+                                invisible="not consolidation_company_ids"/>
                         <button string="Cancel" class="btn-secondary"
                                 special="cancel"/>
                     </footer>
