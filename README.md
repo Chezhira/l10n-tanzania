@@ -92,7 +92,7 @@ Tanzania-specific fixed asset register accessible from **Accounting → Reportin
 | l10n_tz_hr_payroll | PAYE, NSSF, SDL, WCF, HESLB, Loans | ✅ Complete |
 | l10n_tz | EFDMS/VFD integration | 📋 Planned |
 | l10n_tz | TRA VAT return report | 📋 Planned |
-| l10n_tz_asset_report | Excel export | 📋 Planned |
+| l10n_tz_asset_report | Excel export | ✅ Available |
 | l10n_tz_asset_report | Multi-company consolidated view | 📋 Planned |
 | l10n_tz_hr_payroll | PAYE P9 annual report | 📋 Planned |
 | l10n_tz_hr_payroll | NSSF/SDL monthly return reports | 📋 Planned |
