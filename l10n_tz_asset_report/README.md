@@ -1,8 +1,7 @@
-# l10n_tz_account_asset_report — Tanzania Fixed Asset Register for Odoo 18 & 19
+# l10n_tz_asset_report — Tanzania Fixed Asset Register for Odoo 18
 
 [![License: LGPL-3](https://img.shields.io/badge/License-LGPL_3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
 [![Odoo 18](https://img.shields.io/badge/Odoo-18.0-purple.svg)](https://www.odoo.com)
-[![Odoo 19](https://img.shields.io/badge/Odoo-19.0-purple.svg)](https://www.odoo.com)
 
 **Author:** Zahidah Murira
 **GitHub:** https://github.com/Chezhira
@@ -12,8 +11,7 @@
 
 ## Overview
 
-Produces a full fixed asset register in the format required for Tanzanian statutory
-accounts and TRA audit purposes. Accessible from **Accounting → Reporting → Fixed Asset Register (TZ)**.
+Produces a fixed asset register with movements by asset category for financial reporting and audit review. Accessible from **Accounting → Reporting → Fixed Asset Register (TZ)**.
 
 ---
 
@@ -102,7 +100,9 @@ Aligned to `l10n_tz` chart of accounts asset accounts (14xxxxxx series):
 
 - `account` — core accounting
 - `account_asset` — Odoo asset management
-- `l10n_tz` — Tanzania chart of accounts (recommended, not required)
+- `l10n_tz` — Tanzania accounting localization
+
+See the [suite installation guide](../README.md#compatibility-and-installation) for hosting and setup.
 
 ---
 
