@@ -1,6 +1,6 @@
 {
     "name": "Tanzania - Fixed Asset Register Report",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.2.0",
     "category": "Accounting/Localizations/Reporting",
     "author": "Zahidah Murira",
     "website": "https://github.com/Chezhira/l10n-tanzania",
