@@ -74,10 +74,11 @@ supporting audit transparency and deferred tax calculations.
 1. Go to **Accounting → Reporting → Fixed Asset Register (TZ)**
 2. Set the period (e.g. 01 Jan 2025 to 31 Dec 2025)
 3. Select company
-4. Click **Generate PDF Report**
+4. Click **Generate PDF Report** or **Export Excel**
 
 The report produces a landscape PDF with asset detail by category,
-subtotals per class, and a grand total summary.
+subtotals per class, and a grand total summary. The Excel workbook contains an **Asset Detail**
+worksheet and a **Category Totals** worksheet with the same filters and totals as the PDF.
 
 ---
 
@@ -114,7 +115,7 @@ Aligned to `l10n_tz` chart of accounts asset accounts (14xxxxxx series):
 | TRA rate lookup | ✅ Complete |
 | Category subtotals | ✅ Complete |
 | Grand total | ✅ Complete |
-| Excel export | 📋 Planned |
+| Excel export | ✅ Available |
 | Multi-company consolidated view | 📋 Planned |
 | CWIP movement schedule | 📋 Planned |
 | Disposal gain/loss schedule | 📋 Planned |
