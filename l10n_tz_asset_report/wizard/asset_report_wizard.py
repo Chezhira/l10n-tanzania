@@ -1,4 +1,9 @@
+from base64 import b64encode
 from collections import defaultdict
+from io import BytesIO
+
+from xlsxwriter import Workbook
+
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 from ..models.asset_report import TRA_DEPRECIATION_RATES
@@ -78,6 +83,8 @@ class TzAssetReportWizard(models.TransientModel):
         string="Category Subtotals",
     )
 
+    xlsx_file = fields.Binary(readonly=True, attachment=False)
+
     # ── Grand Totals ──────────────────────────────────────────────────
     total_cost_opening = fields.Float(digits=(16, 2))
     total_cost_additions = fields.Float(digits=(16, 2))
@@ -138,9 +145,6 @@ class TzAssetReportWizard(models.TransientModel):
         self.category_ids_result.unlink()
 
         assets = self._get_assets()
-        if not assets:
-            return
-
         Line = self.env["tz.asset.report.line"]
         CategoryLine = self.env["tz.asset.report.category"]
 
@@ -299,22 +303,22 @@ class TzAssetReportWizard(models.TransientModel):
             "total_nbv_closing": grand["cost_closing"] - grand["acc_dep_closing"],
         })
 
-    def action_generate_report(self):
-        """Compute data and render the PDF report."""
+    def _prepare_report(self):
         self.ensure_one()
         if self.date_from > self.date_to:
             raise UserError(_("Period Start must be before Period End."))
         self._compute_report_lines()
+
+    def action_generate_report(self):
+        """Compute data and render the PDF report."""
+        self._prepare_report()
         return self.env.ref(
             "l10n_tz_asset_report.action_tz_asset_register_report"
         ).report_action(self)
 
     def action_preview(self):
         """Compute and show the wizard with populated lines (screen view)."""
-        self.ensure_one()
-        if self.date_from > self.date_to:
-            raise UserError(_("Period Start must be before Period End."))
-        self._compute_report_lines()
+        self._prepare_report()
         return {
             "type": "ir.actions.act_window",
             "res_model": "tz.asset.report.wizard",
@@ -322,3 +326,104 @@ class TzAssetReportWizard(models.TransientModel):
             "view_mode": "form",
             "target": "new",
         }
+
+    def action_export_xlsx(self):
+        """Generate an Excel workbook using the same data as the PDF."""
+        self._prepare_report()
+        self.xlsx_file = b64encode(self._build_xlsx())
+        filename = f"Fixed-Asset-Register-{self.date_to}.xlsx"
+        return {
+            "type": "ir.actions.act_url",
+            "url": f"/web/content/{self._name}/{self.id}/xlsx_file?download=true&filename={filename}",
+            "target": "download",
+        }
+
+    def _build_xlsx(self):
+        """Write asset detail and category totals to separate worksheets."""
+        amounts = (
+            ("cost_opening", _("Opening Cost"), 1),
+            ("cost_additions", _("Additions"), 1),
+            ("cost_disposals", _("Cost Disposals"), -1),
+            ("cost_closing", _("Closing Cost"), 1),
+            ("acc_dep_opening", _("Opening Accumulated Depreciation"), -1),
+            ("dep_charge", _("Depreciation Charge"), -1),
+            ("dep_disposals", _("Depreciation on Disposals"), 1),
+            ("acc_dep_closing", _("Closing Accumulated Depreciation"), -1),
+            ("nbv_opening", _("Opening NBV"), 1),
+            ("nbv_closing", _("Closing NBV"), 1),
+        )
+        amount_headers = [label for _, label, _ in amounts]
+        detail_headers = [_("Category"), _("Asset"), _("Acquisition Date"), *amount_headers]
+        if self.show_tra_rates:
+            detail_headers.append(_("TRA Rate"))
+        detail_headers.extend([_("IFRS Useful Life"), _("Status")])
+
+        output = BytesIO()
+        with Workbook(output, {"in_memory": True, "strings_to_formulas": False,
+                               "strings_to_urls": False}) as workbook:
+            title_format = workbook.add_format({"bold": True, "font_size": 14})
+            header_format = workbook.add_format({
+                "bold": True, "bg_color": "#E3EBF4", "text_wrap": True,
+                "valign": "vcenter",
+            })
+            date_format = workbook.add_format({"num_format": "yyyy-mm-dd"})
+            amount_format = workbook.add_format({"num_format": "#,##0.00;(#,##0.00)"})
+            total_format = workbook.add_format({
+                "bold": True, "top": 1, "num_format": "#,##0.00;(#,##0.00)",
+            })
+            rate_format = workbook.add_format({"num_format": "0.0%"})
+
+            detail = workbook.add_worksheet("Asset Detail")
+            summary = workbook.add_worksheet("Category Totals")
+            header_row = 5
+            for sheet, headers in (
+                (detail, detail_headers),
+                (summary, [_("Category"), *amount_headers]),
+            ):
+                sheet.write(0, 0, _("Fixed Asset Register"), title_format)
+                sheet.write(1, 0, self.company_id.name)
+                sheet.write(2, 0, _("Period Start"))
+                sheet.write_datetime(2, 1, self.date_from, date_format)
+                sheet.write(3, 0, _("Period End"))
+                sheet.write_datetime(3, 1, self.date_to, date_format)
+                sheet.write(4, 0, _("Currency"))
+                sheet.write(4, 1, self.company_id.currency_id.name)
+                sheet.write_row(header_row, 0, headers, header_format)
+                sheet.set_row(header_row, 36)
+                sheet.set_column(0, 0, 28)
+                sheet.set_column(1, len(headers) - 1, 18)
+                sheet.freeze_panes(header_row + 1, 1)
+            detail.set_column(1, 1, 34)
+
+            detail_row = header_row + 1
+            for line in self.line_ids.sorted(lambda item: (
+                item.asset_category_name or "", item.asset_name or "", item.id
+            )):
+                detail.write_row(detail_row, 0, [line.asset_category_name, line.asset_name])
+                if line.acquisition_date:
+                    detail.write_datetime(detail_row, 2, line.acquisition_date, date_format)
+                detail.write_row(detail_row, 3, [
+                    sign * line[field] for field, _, sign in amounts
+                ], amount_format)
+                next_column = 3 + len(amounts)
+                if self.show_tra_rates:
+                    if line.tra_rate:
+                        detail.write_number(detail_row, next_column, line.tra_rate / 100, rate_format)
+                    next_column += 1
+                detail.write_row(detail_row, next_column, [line.ifrs_useful_life, line.asset_state])
+                detail_row += 1
+            detail.autofilter(header_row, 0, detail_row - 1, len(detail_headers) - 1)
+
+            summary_row = header_row + 1
+            for category in self.category_ids_result.sorted("category_name"):
+                summary.write(summary_row, 0, category.category_name)
+                summary.write_row(summary_row, 1, [
+                    sign * category[field] for field, _, sign in amounts
+                ], amount_format)
+                summary_row += 1
+            summary.write(summary_row, 0, _("Grand Total"), total_format)
+            summary.write_row(summary_row, 1, [
+                sign * self[f"total_{field}"] for field, _, sign in amounts
+            ], total_format)
+
+        return output.getvalue()
