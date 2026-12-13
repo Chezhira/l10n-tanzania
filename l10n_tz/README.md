@@ -11,12 +11,7 @@
 
 ## Overview
 
-This module provides the official Tanzania fiscal localization for Odoo 18, covering the
-requirements of the **Tanzania Revenue Authority (TRA)** and Tanzanian statutory bodies.
-
-It is the first open-source Tanzania localization module for Odoo 18 and is designed for
-Tanzanian businesses across industries including manufacturing, agri-processing, aquaculture,
-honey production, and general trading.
+This module provides accounting templates for Tanzanian businesses using Odoo 18, including manufacturing, agri-processing, aquaculture, honey production and general trading.
 
 ---
 
@@ -64,7 +59,7 @@ honey production, and general trading.
 | TRA - PAYE | 21210001 | PAYE Payable | 7th of following month |
 | NSSF | 21220001 | NSSF Payable (20% total) | 30th of following month |
 | WCF | 21230001 | WCF Payable | Per WCF schedule |
-| TRA - SDL | 21240001 | SDL Payable (4.5%) | 7th of following month |
+| TRA - SDL | 21240001 | SDL Payable | 7th of following month |
 | HESLB | 21250001 | HESLB Payable | Per payroll cycle |
 
 ### Fiscal Positions
@@ -78,43 +73,20 @@ honey production, and general trading.
 
 ## Companion Module: `l10n_tz_hr_payroll`
 
-A separate payroll localization module (`l10n_tz_hr_payroll`) covering:
-- PAYE tax bands (TRA 5-bracket scale)
-- NSSF salary rule (employee 10% + employer 10%)
-- WCF salary rule
-- SDL salary rule (4.5% of gross, employer only)
-- HESLB deduction
-- Statutory payslip report format
-
-**Status:** In development — contributions welcome.
+The companion [Tanzania Payroll module](https://github.com/Chezhira/l10n-tanzania-payroll) is available in a separate repository and requires `l10n_tz`. It includes PAYE, NSSF, SDL, WCF, HESLB and staff loan rules. Section 14 of the [Vocational Education and Training Act, Cap. 82](https://repository.mof.go.tz/server/api/core/bitstreams/c6b348c9-ef60-4a26-b685-d4f874e2f13f/content#page=12) sets SDL at 3.5% of gross monthly emoluments for employers within scope. Verify the installed payroll rules before use.
 
 ---
 
 ## Installation
 
-### Option A: Standalone (Developer Mode)
-1. Copy the `l10n_tz` folder into your Odoo addons path
-2. Update the module list: Settings → Technical → Update Module List
-3. Install: search for "Tanzania" in Apps and install
-
-### Option B: Via Git
-```bash
-cd /path/to/your/odoo/addons
-git clone https://github.com/Chezhira/l10n-tanzania.git
-# Then restart Odoo and update module list
-```
-
-### Odoo.sh / Odoo Cloud
-Add this repository as an external dependency in your `.odoo-deps` or via the Odoo.sh
-repository configuration.
+See the [suite installation guide](../README.md#compatibility-and-installation) for self-hosted Odoo and Odoo.sh. This module requires `account`. Its manifest targets Odoo 18.
 
 ---
 
 ## Configuration After Installation
 
 ### Step 1: Set Company Country
-Ensure your company's country is set to **Tanzania**. This triggers automatic
-installation of this localization when the Accounting module is installed.
+Set the company's country to **Tanzania** and install the module from Apps. Verify the chart of accounts and taxes in the company before posting transactions.
 
 ### Step 2: Configure Your Banks
 Rename/configure the generic bank accounts (CRDB, NBC, NMB) to match your actual
@@ -124,7 +96,7 @@ bank accounts. Add additional accounts as needed.
 If your company is VAT-registered with TRA:
 - Go to Accounting → Configuration → Settings
 - Enter your TRA VAT Registration Number
-- Configure your EFD/VFD device settings (EFDMS integration — see roadmap)
+- EFDMS/VFD integration is planned.
 
 ### Step 4: Withholding Tax Setup
 For each supplier subject to WHT:
@@ -132,8 +104,8 @@ For each supplier subject to WHT:
 - Set the appropriate fiscal position (e.g., "Non-Resident Service Provider")
 - WHT will apply automatically on purchase invoices
 
-### Step 5: Payroll (Manual until l10n_tz_hr_payroll is released)
-Configure salary rules manually using the statutory payable accounts provided:
+### Step 5: Payroll posting accounts
+If you configure salary rules manually, use these statutory payable accounts:
 - PAYE → account 21210001
 - NSSF Employee → account 21220001
 - NSSF Employer → accounts 21220001 (payable) + 52030001 (expense)
@@ -150,7 +122,7 @@ Configure salary rules manually using the statutory payable accounts provided:
 | VAT taxes | ✅ Complete |
 | Withholding taxes | ✅ Complete |
 | Fiscal positions | ✅ Complete |
-| Payroll localization (l10n_tz_hr_payroll) | 🔄 In development |
+| Payroll localization (l10n_tz_hr_payroll) | Available in a separate repository |
 | EFDMS/VFD integration | 📋 Planned |
 | TRA VAT return report | 📋 Planned |
 | SDL/PAYE statutory reports | 📋 Planned |
