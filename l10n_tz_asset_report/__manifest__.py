@@ -1,6 +1,6 @@
 {
     "name": "Tanzania - Fixed Asset Register Report",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "category": "Accounting/Localizations/Reporting",
     "author": "Zahidah Murira",
     "website": "https://github.com/Chezhira/l10n-tanzania",
@@ -39,6 +39,7 @@ Asset classes covered (aligned to l10n_tz chart of accounts):
         "account_asset",
         "l10n_tz",
     ],
+    "external_dependencies": {"python": ["xlsxwriter"]},
     "data": [
         "security/ir.model.access.csv",
         "wizard/asset_report_wizard_views.xml",
