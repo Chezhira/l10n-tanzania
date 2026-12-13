@@ -82,6 +82,23 @@ worksheet and a **Category Totals** worksheet with the same filters and totals a
 
 ---
 
+## Group Excel Export
+
+Select **Companies to Consolidate** and a **Consolidation Currency**, then click
+**Export Group Excel**. Enable the companies in the Odoo company switcher first.
+The selected report filters apply to each company. Selecting asset accounts
+limits company detail to those selected accounts.
+
+**Group Summary** shows the group total in the selected currency. Expand the
+Excel row outline to see each company's converted totals and FX rate.
+**Company Asset Detail** shows the supporting assets in their local currencies.
+
+The export translates every movement and balance column using the period-end
+Odoo FX rate for the source company. This keeps the roll-forward on one
+translation basis and does not calculate a currency translation adjustment.
+Each company total is rounded to the consolidation currency before aggregation.
+The export requires a rate on or before the period end for cross-currency companies.
+
 ## Asset Categories Covered
 
 Aligned to `l10n_tz` chart of accounts asset accounts (14xxxxxx series):
@@ -116,7 +133,7 @@ Aligned to `l10n_tz` chart of accounts asset accounts (14xxxxxx series):
 | Category subtotals | ✅ Complete |
 | Grand total | ✅ Complete |
 | Excel export | ✅ Available |
-| Multi-company consolidated view | 📋 Planned |
+| Multi-company consolidated view | ✅ Available in Excel |
 | CWIP movement schedule | 📋 Planned |
 | Disposal gain/loss schedule | 📋 Planned |
 
