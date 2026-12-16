@@ -57,7 +57,12 @@ tax line across several categories. Investigate those entries separately.
 Older exports without the Return Line column still populate VAT Summary.
 Missing or contradictory classifications hold the corresponding entry and
 code out of the return. Standard and special-rate lines need both base and
-tax roles. Resolve Return Review and Exceptions before relying on totals.
+tax roles. When there are unresolved lines or no mapped VAT lines, the workbook marks
+the return incomplete, leaves final tax and differences blank and retains
+any filed figures for reference. With partially classified data the category
+totals cover only mapped items. An export containing only income withholding
+cannot establish a nil VAT return. Correct source classifications in Return
+Review and Exceptions, then regenerate.
 
 ## Adjustments and earlier credit
 

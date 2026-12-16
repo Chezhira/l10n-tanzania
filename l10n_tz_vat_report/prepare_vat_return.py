@@ -139,10 +139,15 @@ def write_workbook(path, company, start, end, detail, exceptions, manual=None, f
             sheet.write_row(6, 0, ["Code", "Category", "Tax treatment", "Base", "Posted VAT"], header)
             for index, (code, (bucket, _, treatment)) in enumerate(BUCKETS.items(), 7):
                 sheet.write_row(index, 0, [code, bucket, treatment or "Base only"])
-                sheet.write_row(index, 3, totals[code], money)
+                if detail:
+                    sheet.write_row(index, 3, totals[code], money)
             output = sum(totals[k][1] for k in ("VAT18S", "SPECIAL_S", "RELIEF_S"))
             candidate_input = totals["VAT18P"][1]
-            sheet.write_row(17, 0, ["GL subtotal incl. return review items", "", "", "", output - candidate_input], money)
+            if detail and not exceptions:
+                sheet.write_row(17, 0, ["GL subtotal incl. return review items", "", "", "",
+                                        output - candidate_input], money)
+            else:
+                sheet.write(17, 0, "GL subtotal unavailable • check source data")
             sheet.set_column(0, 0, 39)
             sheet.set_column(1, 2, 40)
             sheet.set_column(3, 4, 21)
@@ -200,6 +205,8 @@ def main():
     except (ValueError, csv.Error, OSError) as error:
         parser.exit(1, f"VAT working paper failed: {error}\n")
     held = sum(1 for row in detail if not row[11])
+    if exceptions or held or not detail:
+        print("INCOMPLETE: final VAT and differences withheld. Review the journal export.")
     print(f"{len(detail) - held} IDRAS lines included, {held} held for return review, "
           f"{len(exceptions)} classification exceptions.")
 

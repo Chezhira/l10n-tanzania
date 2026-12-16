@@ -186,13 +186,24 @@ def write_return(book, company, start, end, detail, exceptions, manual, filed):
     sheet.set_row(0, 27)
     sheet.merge_range("A2:I2", f"{company}    |    {start} to {end}    |    Review copy only", note)
     issues = len(exceptions) + sum(1 for r in detail if not r[11])
-    sheet.merge_range("A3:I3", f"{issues} journal lines excluded from this return. Check Exceptions "
-                      "and Return Review. Verify completeness, timing and eligibility before use.", warning)
+    mapped = any(r[11] for r in detail)
+    incomplete = issues > 0 or not mapped
+    if incomplete:
+        message = (f"INCOMPLETE   |   {issues} unresolved lines. Check Exceptions and Return Review. "
+                   "Final VAT and differences are withheld until the journal mapping is complete.")
+        if not mapped:
+            message = (f"INCOMPLETE   |   No VAT lines mapped. {issues} unresolved lines. "
+                       "VAT cannot be determined from this export.")
+    else:
+        message = "Journal mapping complete for supplied lines. Confirm the full GL, tax timing and eligibility."
+    sheet.merge_range("A3:I3", message, warning)
     sheet.merge_range("A4:I4", "Adjustment signs show the effect on the relevant tax total. "
                       "Unprovided amounts assume zero. Verify the input base and prior credit separately.", note)
     compare = ("Differences are calculated minus filed, without rounding. Blue cells show supplied figures."
                if filed else "No filed comparison supplied. Blue cells show manual entries. "
                "Blank filing and difference columns do not indicate agreement.")
+    if incomplete and filed:
+        compare = "Filed figures are shown for reference only. Blank differences do not indicate agreement."
     sheet.merge_range("A5:I5", compare, note)
     sheet.write_row("A6", ["Key", "Return line", "Base excl. VAT", "VAT", "Filed base",
                            "Filed VAT", "Base difference", "VAT difference", "Source or review point"], title)
@@ -229,6 +240,14 @@ def write_return(book, company, start, end, detail, exceptions, manual, filed):
             if (not j and key not in HAS_BASE) or (j and key in BASE_ONLY):
                 continue
             val = values[key][j]
+            # Keep the filed reference visible even when no comparison is safe.
+            if filed:
+                actual = filed[key][j]
+                sheet.write_number(row, 4+j, actual, external)
+            if incomplete and (key in {"IN", "OUT", "C1", "C2", "C3", "C5"} or
+                               (not mapped and key not in MANUAL)):
+                sheet.write(row, 8, "Withheld • incomplete journal data", note)
+                continue
             if calculated:
                 expr = "{PT}+{I1}" if key == "IN" and not j else expressions[key]
                 formula = expr.format(**{k: f"{col}{i}" for k, i in indices.items()})
@@ -241,9 +260,7 @@ def write_return(book, company, start, end, detail, exceptions, manual, filed):
                 field = "JK"[j]
                 formula = f"=SUMIF({ref}$L$2:$L${last},$A{n},{ref}${field}$2:${field}${last})"
                 sheet.write_formula(row, 2+j, formula, money, val)
-            if filed:
-                actual = filed[key][j]
-                sheet.write_number(row, 4+j, actual, external)
+            if filed and not incomplete:
                 sheet.write_formula(row, 6+j, f"={col}{n}-{'EF'[j]}{n}", money, val-actual)
     if filed:
         sheet.conditional_format(f"G8:H{indices['C5']}", {

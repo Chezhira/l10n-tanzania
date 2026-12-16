@@ -112,5 +112,49 @@ class ReturnTests(unittest.TestCase):
             write_workbook(path, *self.scope, detail, exceptions)
 
 
+    def test_unmapped_or_partial_export_cannot_report_zero_due(self):
+        valid = [("J", "VAT18S", "S1", "base", -100), ("J", "VAT18S", "S1", "tax", -18)]
+        unknown = [("B", "", "", "review", 50)]
+        held = [("X", "VAT18P", "", "base", 50)]
+        only_wht = [("W", "WHT5S", "", "tax", -5)]
+        filed = self.schedule([(k, 0 if k in HAS_BASE else "",
+                                "" if k in BASE_ONLY else 0, "") for k in LINES], filed=True)
+        for i, rows in enumerate([unknown, only_wht, valid + unknown, valid + held]):
+            with self.subTest(case=i):
+                detail, errors = self.data(rows)
+                path = self.folder / f"incomplete{i}.xlsx"
+                write_workbook(path, *self.scope, detail, errors, {}, filed)
+                with ZipFile(path) as archive:
+                    sheet = ElementTree.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+                    cells = {c.get("r"): c for c in sheet.iterfind(".//{*}c")}
+                    self.assertEqual(cells["F54"].findtext("{*}v"), "0")
+                    self.assertTrue({"D54", "D52", "D50", "D51", "H54", "G8"}.isdisjoint(cells))
+                    self.assertEqual("D8" in cells, i >= 2)
+                    self.assertIn(b"INCOMPLETE", archive.read("xl/sharedStrings.xml"))
+
+    def test_all_adjustment_lines_are_separate(self):
+        rows = [(k, "", n, "Correction") for n, k in enumerate(OUTPUT, 1)]
+        rows += [(k, -20 if k == "I1" else "", -1 if k == "I1" else n, "Reference")
+                 for n, k in enumerate(INPUT, 1)]
+        manual = self.schedule(rows + [("C4", "", 8, "Prior period")])
+        detail, errors = self.data([("A", "VAT18S", "S2", "base", -1000),
+                                    ("A", "VAT18S", "S2", "tax", -180),
+                                    ("B", "VAT18P", "P1", "base", 500),
+                                    ("B", "VAT18P", "P1", "tax", 90)])
+        self.assertFalse(errors)
+        result = summarize(detail, manual)
+        self.assertEqual(result["OUT"][1], 225)
+        self.assertEqual(result["IN"], [480, 154])
+        self.assertEqual(result["C5"][1], 63)
+        path = self.folder / "adjusted.xlsx"
+        write_workbook(path, *self.scope, detail, errors, manual)
+        with ZipFile(path) as archive:
+            root = ElementTree.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+            cells = {c.get("r"): c for c in root.iterfind(".//{*}c")}
+            self.assertEqual(cells["D54"].findtext("{*}v"), "63")
+            self.assertEqual(cells["D25"].findtext("{*}f"), "SUM(D16:D24)")
+            self.assertEqual(cells["D47"].findtext("{*}f"), "SUM(D36:D46)")
+
+
 if __name__ == "__main__":
     unittest.main()
