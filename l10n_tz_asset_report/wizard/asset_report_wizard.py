@@ -130,7 +130,8 @@ class TzAssetReportWizard(models.TransientModel):
             ("move_id.date", "<", date),
             ("account_id", "=", asset.account_depreciation_expense_id.id),
         ])
-        return sum(abs(l.balance) for l in lines)
+        # Expense credits reverse prior charges. Preserve their sign.
+        return sum(line.balance for line in lines)
 
     def _get_tra_rate(self, category_name):
         """Look up TRA depreciation rate by category name."""
@@ -182,7 +183,9 @@ class TzAssetReportWizard(models.TransientModel):
             cost_disposals = 0.0
             disposal_date = getattr(asset, "disposal_date", None)
             if asset.state == "close" and disposal_date:
-                if self.date_from <= disposal_date <= self.date_to:
+                if disposal_date < self.date_from:
+                    continue
+                if disposal_date <= self.date_to:
                     cost_disposals = asset.original_value
 
             cost_closing = cost_opening + cost_additions - cost_disposals
@@ -194,7 +197,7 @@ class TzAssetReportWizard(models.TransientModel):
             period_lines = self._get_depreciation_lines(
                 asset, self.date_from, self.date_to
             )
-            dep_charge = sum(abs(l.balance) for l in period_lines)
+            dep_charge = sum(line.balance for line in period_lines)
 
             # Depreciation on disposed assets
             dep_disposals = 0.0
