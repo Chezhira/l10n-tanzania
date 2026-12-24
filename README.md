@@ -11,12 +11,35 @@ An open-source Odoo accounting localization for Tanzania, with a chart of accoun
 
 ---
 
+## Financial verification
+
+The [asset workbooks](l10n_tz_asset_report/README.md), [CRDB converter](l10n_tz_bank/README.md) and [IDRAS VAT working paper](l10n_tz_vat_report/README.md) are **ready for testing**. The last two run outside Odoo. No bank posting or statutory submission is automated.
+
+[GitHub Actions](https://github.com/Chezhira/l10n-tanzania/actions/workflows/financial-controls.yml) runs synthetic checks on pull requests and updates to main. The asset tests use a stand-in for the Odoo database. To repeat the checks locally, install Poppler for `pdftotext`, then run these commands from the repository root in a Python virtual environment.
+
+```sh
+python -m pip install XlsxWriter==3.2.5 openpyxl==3.1.5 reportlab==4.4.4
+python -m unittest discover -v -s l10n_tz_vat_report
+python -m unittest discover -v -s checks
+```
+
+### Evidence to collect in a test environment
+
+| Area | Check before operational use |
+|---|---|
+| Odoo 18 Enterprise | Install or upgrade the add-ons. Open both export actions and compare detail, category totals and PDF to the asset ledger. Include reversals, pre-period disposals and an empty period. |
+| Group assets | Use two enabled companies in different currencies. Verify the period-end rates, rounded company totals and native detail. Check that missing rates block conversion and that disabled companies remain inaccessible. The workbook applies one closing rate to all movements and omits currency translation adjustments. |
+| CRDB | Compare descriptions, transaction count and debit and credit totals to the statement. Reconcile opening plus net movement to closing. Check the Odoo import preview and verify that the statement has not already been imported. |
+| VAT | Match a current return to journal items for the same period, including purchases, imports, adjustments and prior credit. Resolve unmapped entries and investigate differences before relying on the workbook. |
+
+Retain the tested revision, period, source totals, differences and reviewer sign-off privately. Keep live bank, payroll and tax data out of this repository.
+
 ## Compatibility and installation
 
 | Module | Version in the `main` manifest | Required Odoo modules |
 |--------|----------------------------------|-----------------------|
 | `l10n_tz` | 18.0.1.0.0 | `account` |
-| `l10n_tz_asset_report` | 18.0.1.0.0 | `account`, `account_asset` (Enterprise asset management), `l10n_tz` |
+| `l10n_tz_asset_report` | 18.0.1.2.0 | `account`, `account_asset` (Enterprise asset management), `l10n_tz` |
 
 The manifests target Odoo 18. Compatibility with Odoo 19 and 20 has yet to be verified for these modules.
 
@@ -56,7 +79,7 @@ Tanzania-specific fixed asset register accessible from **Accounting → Reportin
 | NBV | Opening and closing per asset and category |
 | TRA rates | Allowable rates per ITA 2004 shown alongside IFRS useful life |
 | Category subtotals | Per asset class with grand total |
-| PDF output | Landscape format, audit-ready |
+| PDF output | Landscape register for review |
 
 → [Full documentation](l10n_tz_asset_report/README.md)
 
@@ -95,12 +118,13 @@ The statutory rate for Skills and Development Levy (SDL) is 3.5% of gross monthl
 | l10n_tz_asset_report | PDF Asset Register with TRA rates | ✅ Complete |
 | l10n_tz_hr_payroll | PAYE, NSSF, SDL, WCF, HESLB, Loans | Available in the separate payroll repository |
 | l10n_tz | EFDMS/VFD integration | 📋 Planned |
-| l10n_tz | TRA VAT return report | 📋 Planned |
-| l10n_tz_asset_report | Excel export | ✅ Available |
-| l10n_tz_asset_report | Multi-company consolidated view | ✅ Available in Excel |
+| l10n_tz_vat_report | IDRAS VAT working paper | Ready for testing |
+| l10n_tz_asset_report | Excel export | Ready for testing |
+| l10n_tz_asset_report | Multi-company consolidated view | Excel ready for testing |
 | l10n_tz_hr_payroll | PAYE P9 annual report | 📋 Planned |
-| l10n_tz_hr_payroll | NSSF/SDL monthly return reports | 📋 Planned |
-| l10n_tz_bank | Bank statement importers (CRDB, NMB, NBC) | 📋 Planned |
+| l10n_tz_hr_payroll | Monthly NSSF and SDL, annual PAYE | [Review workbooks ready for testing](https://github.com/Chezhira/l10n-tanzania-payroll/tree/main/reporting) |
+| l10n_tz_bank | CRDB PDF and CSV converter | Ready for testing |
+| l10n_tz_bank | NMB and NBC importers | 📋 Planned |
 
 ---
 
