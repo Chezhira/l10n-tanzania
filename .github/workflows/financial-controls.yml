@@ -1,0 +1,31 @@
+name: Financial controls
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: |
+          if ! command -v pdftotext; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+          python -m pip install XlsxWriter==3.2.5 openpyxl==3.1.5 reportlab==4.4.4
+      - name: Verify accounting controls on synthetic data
+        run: |
+          python -m compileall -q l10n_tz l10n_tz_asset_report l10n_tz_bank l10n_tz_vat_report
+          python -m unittest discover -v -s l10n_tz_vat_report
+          python -m unittest discover -v -s checks
