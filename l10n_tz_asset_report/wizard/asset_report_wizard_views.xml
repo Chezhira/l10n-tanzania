@@ -48,6 +48,10 @@
                                 string="Generate PDF Report"
                                 type="object"
                                 class="oe_highlight"/>
+                        <button name="action_export_xlsx"
+                                string="Export Excel"
+                                type="object"
+                                class="btn-secondary"/>
                         <button string="Cancel" class="btn-secondary"
                                 special="cancel"/>
                     </footer>
