@@ -97,7 +97,7 @@ The statutory rate for Skills and Development Levy (SDL) is 3.5% of gross monthl
 | l10n_tz | EFDMS/VFD integration | 📋 Planned |
 | l10n_tz | TRA VAT return report | 📋 Planned |
 | l10n_tz_asset_report | Excel export | ✅ Available |
-| l10n_tz_asset_report | Multi-company consolidated view | 📋 Planned |
+| l10n_tz_asset_report | Multi-company consolidated view | ✅ Available in Excel |
 | l10n_tz_hr_payroll | PAYE P9 annual report | 📋 Planned |
 | l10n_tz_hr_payroll | NSSF/SDL monthly return reports | 📋 Planned |
 | l10n_tz_bank | Bank statement importers (CRDB, NMB, NBC) | 📋 Planned |

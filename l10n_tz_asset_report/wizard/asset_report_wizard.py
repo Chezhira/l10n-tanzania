@@ -83,6 +83,16 @@ class TzAssetReportWizard(models.TransientModel):
         string="Category Subtotals",
     )
 
+    consolidation_company_ids = fields.Many2many(
+        "res.company",
+        string="Companies to Consolidate",
+        domain=lambda self: [("id", "in", self.env.companies.ids)],
+    )
+    consolidation_currency_id = fields.Many2one(
+        "res.currency", string="Consolidation Currency",
+        default=lambda self: self.env.company.currency_id,
+    )
+
     xlsx_file = fields.Binary(readonly=True, attachment=False)
 
     # ── Grand Totals ──────────────────────────────────────────────────
@@ -306,10 +316,13 @@ class TzAssetReportWizard(models.TransientModel):
             "total_nbv_closing": grand["cost_closing"] - grand["acc_dep_closing"],
         })
 
-    def _prepare_report(self):
+    def _validate_report_period(self):
         self.ensure_one()
         if self.date_from > self.date_to:
             raise UserError(_("Period Start must be before Period End."))
+
+    def _prepare_report(self):
+        self._validate_report_period()
         self._compute_report_lines()
 
     def action_generate_report(self):
@@ -333,17 +346,20 @@ class TzAssetReportWizard(models.TransientModel):
     def action_export_xlsx(self):
         """Generate an Excel workbook using the same data as the PDF."""
         self._prepare_report()
-        self.xlsx_file = b64encode(self._build_xlsx())
-        filename = f"Fixed-Asset-Register-{self.date_to}.xlsx"
+        return self._download_xlsx(
+            self._build_xlsx(), f"Fixed-Asset-Register-{self.date_to}.xlsx",
+        )
+
+    def _download_xlsx(self, content, filename):
+        self.xlsx_file = b64encode(content)
         return {
             "type": "ir.actions.act_url",
             "url": f"/web/content/{self._name}/{self.id}/xlsx_file?download=true&filename={filename}",
             "target": "download",
         }
 
-    def _build_xlsx(self):
-        """Write asset detail and category totals to separate worksheets."""
-        amounts = (
+    def _xlsx_amount_columns(self):
+        return (
             ("cost_opening", _("Opening Cost"), 1),
             ("cost_additions", _("Additions"), 1),
             ("cost_disposals", _("Cost Disposals"), -1),
@@ -355,6 +371,10 @@ class TzAssetReportWizard(models.TransientModel):
             ("nbv_opening", _("Opening NBV"), 1),
             ("nbv_closing", _("Closing NBV"), 1),
         )
+
+    def _build_xlsx(self):
+        """Write asset detail and category totals to separate worksheets."""
+        amounts = self._xlsx_amount_columns()
         amount_headers = [label for _, label, _ in amounts]
         detail_headers = [_("Category"), _("Asset"), _("Acquisition Date"), *amount_headers]
         if self.show_tra_rates:
@@ -429,4 +449,136 @@ class TzAssetReportWizard(models.TransientModel):
                 sign * self[f"total_{field}"] for field, _, sign in amounts
             ], total_format)
 
+        return output.getvalue()
+
+    def action_export_group_xlsx(self):
+        """Build an asset register across the selected companies."""
+        self.ensure_one()
+        self._validate_report_period()
+        companies = self.consolidation_company_ids
+        currency = self.consolidation_currency_id
+        if not companies or not currency:
+            raise UserError(_("Select the companies and consolidation currency."))
+        if companies - self.env.companies:
+            raise UserError(_("Select only companies enabled in the company switcher."))
+
+        reports = []
+        for company in companies.sorted(lambda record: (record.name, record.id)):
+            company_wizard = self.with_company(company)
+            rate = company_wizard._get_consolidation_rate(company, currency)
+            # Use a separate transient report to preserve the single-company results.
+            report = company_wizard.create({
+                "company_id": company.id,
+                "date_from": self.date_from,
+                "date_to": self.date_to,
+                "category_ids": [fields.Command.set(self.category_ids.ids)],
+                "asset_state_filter": self.asset_state_filter,
+                "show_fully_depreciated": self.show_fully_depreciated,
+                "show_tra_rates": self.show_tra_rates,
+            })
+            report._compute_report_lines()
+            reports.append((report, rate))
+
+        return self._download_xlsx(
+            self._build_group_xlsx(reports, currency),
+            f"Consolidated-Fixed-Assets-{self.date_to}.xlsx",
+        )
+
+    def _get_consolidation_rate(self, company, currency):
+        source = company.currency_id
+        if source == currency:
+            return 1.0
+        # Odoo can fall back to a future rate or 1.0 when history is missing.
+        rate_exists = self.env["res.currency.rate"].search_count([
+            ("currency_id", "=", currency.id),
+            ("company_id", "in", [False, company.root_id.id]),
+            ("name", "<=", self.date_to),
+            ("rate", ">", 0),
+        ], limit=1)
+        if not rate_exists:
+            raise UserError(_(
+                "No %(currency)s exchange rate is available for %(company)s on or before %(date)s.",
+                currency=currency.name, company=company.name, date=self.date_to,
+            ))
+        return source._convert(1.0, currency, company, self.date_to, round=False)
+
+    def _build_group_xlsx(self, reports, currency):
+        amounts = self._xlsx_amount_columns()
+        labels = [label for _, label, _ in amounts]
+        totals = [0.0] * len(amounts)
+
+        output = BytesIO()
+        with Workbook(output, {
+            "in_memory": True, "strings_to_formulas": False, "strings_to_urls": False,
+        }) as workbook:
+            header = workbook.add_format({"bold": True, "bg_color": "#E3EBF4", "text_wrap": True})
+            decimals = "." + "0" * currency.decimal_places if currency.decimal_places else ""
+            number = "#,##0" + decimals
+            money = workbook.add_format({"num_format": f"{number};({number})"})
+            total = workbook.add_format({"bold": True, "num_format": f"{number};({number})"})
+            native_money = workbook.add_format({"num_format": "#,##0.00####;(#,##0.00####)"})
+            rate_format = workbook.add_format({"num_format": "0.00000000"})
+            date_format = workbook.add_format({"num_format": "yyyy-mm-dd"})
+            percent = workbook.add_format({"num_format": "0.0%"})
+            summary = workbook.add_worksheet("Group Summary")
+            detail = workbook.add_worksheet("Company Asset Detail")
+            summary.outline_settings(symbols_below=False)
+            summary.write_row(0, 0, [_("Consolidation Currency"), currency.name])
+            summary.write(1, 0, _("Period Start"))
+            summary.write_datetime(1, 1, self.date_from, date_format)
+            summary.write(2, 0, _("Period End and FX Date"))
+            summary.write_datetime(2, 1, self.date_to, date_format)
+            summary.write(3, 0, _("Period-end FX applied to all columns. Expand the outline to view company totals."))
+            summary.write_row(5, 0, [_("Group / Company"), _("Local Currency"), _("FX to Group"), *labels], header)
+            detail_headers = [_("Company"), _("Currency"), _("Category"), _("Asset"), _("Acquisition Date"), *labels]
+            if self.show_tra_rates:
+                detail_headers.append(_("TRA Rate"))
+            detail_headers.extend([_("IFRS Useful Life"), _("Status")])
+            detail.write_row(0, 0, detail_headers, header)
+            for sheet, row, last_col in (
+                (summary, 5, len(labels) + 2),
+                (detail, 0, len(detail_headers) - 1),
+            ):
+                sheet.set_column(0, 0, 32)
+                sheet.set_column(1, last_col, 19)
+                sheet.set_row(row, 36)
+                sheet.freeze_panes(row + 1, 1)
+            detail.set_column(3, 3, 34)
+
+            detail_row = 1
+            for summary_row, (report, rate) in enumerate(reports, start=7):
+                company = report.company_id
+                values = [
+                    currency.round(sign * report[f"total_{field}"] * rate)
+                    for field, _, sign in amounts
+                ]
+                totals = [running + value for running, value in zip(totals, values)]
+                summary.write_row(summary_row, 0, [company.name, company.currency_id.name])
+                summary.write_number(summary_row, 2, rate, rate_format)
+                summary.write_row(summary_row, 3, values, money)
+                summary.set_row(summary_row, None, None, {"level": 1, "hidden": True})
+
+                for line in report.line_ids.sorted(lambda row: (
+                    row.asset_category_name or "", row.asset_name or "", row.id
+                )):
+                    detail.write_row(detail_row, 0, [
+                        company.name, company.currency_id.name, line.asset_category_name, line.asset_name,
+                    ])
+                    if line.acquisition_date:
+                        detail.write_datetime(detail_row, 4, line.acquisition_date, date_format)
+                    detail.write_row(detail_row, 5, [
+                        sign * line[field] for field, _, sign in amounts
+                    ], native_money)
+                    column = 5 + len(amounts)
+                    if self.show_tra_rates:
+                        if line.tra_rate:
+                            detail.write_number(detail_row, column, line.tra_rate / 100, percent)
+                        column += 1
+                    detail.write_row(detail_row, column, [line.ifrs_useful_life, line.asset_state])
+                    detail_row += 1
+
+            summary.set_row(6, None, None, {"collapsed": True})
+            summary.write_row(6, 0, [_("Group Total"), currency.name], total)
+            summary.write_row(6, 3, [currency.round(value) for value in totals], total)
+            detail.autofilter(0, 0, detail_row - 1, len(detail_headers) - 1)
         return output.getvalue()
