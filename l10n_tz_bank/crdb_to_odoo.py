@@ -113,14 +113,17 @@ def read_pdf_statement(source):
 
     statement = result.stdout
 
+    summary_rows = set()
+
     def summary_value(label):
-        matches = re.findall(
+        matches = list(re.finditer(
             rf"(?m)^\s*(?:{label})\s*:\s*({PDF_AMOUNT})\s+([A-Z]{{3}})\s*$",
             statement,
-        )
+        ))
         if len(matches) != 1:
             raise ValueError(f"expected exactly one CRDB summary field matching {label}")
-        amount, currency = matches[0]
+        summary_rows.add(matches[0].group().strip())
+        amount, currency = matches[0].groups()
         return parse_amount(amount), currency
 
     credit, credit_currency = summary_value("Total Value for Credit")
@@ -137,7 +140,8 @@ def read_pdf_statement(source):
         if all(label in line for label in ("Posting Date", "Details", "Value Date", "Book Balance")):
             header_seen = True
             continue
-        if not header_seen:
+        # A trailing summary is not a continuation of the final transaction.
+        if not header_seen or line.strip() in summary_rows:
             continue
         match = PDF_DATE.match(line)
         if match:
