@@ -1,3 +1,5 @@
+from decimal import Decimal, ROUND_HALF_UP
+
 from odoo import api, fields, models
 
 
@@ -55,6 +57,15 @@ class HrContract(models.Model):
         compute="_compute_loan_balance",
         help="Total amount that will be deducted from next payslip for loans/advances.",
     )
+
+    def _tz_wcf_gross_amount(self, gross):
+        """Preserve the existing gross basis. Review against the separate payroll add-on."""
+        self.ensure_one()
+        base = Decimal(str(gross))
+        rate = Decimal(str(self.tz_wcf_rate or 0.5))
+        if not base.is_finite() or not rate.is_finite() or not 0 < rate <= 100:
+            raise ValueError("Review the gross basis and WCF percentage")
+        return float((base * rate / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
     def _compute_loan_balance(self):
         for contract in self:

@@ -265,8 +265,7 @@ Recovery lines are created automatically on payslip confirmation.</field>
             <field name="condition_select">none</field>
             <field name="amount_select">code</field>
             <field name="amount_python_compute">
-wcf_rate = (contract.tz_wcf_rate / 100.0) if contract.tz_wcf_rate else 0.005
-result = round(categories.TZ_GROSS * wcf_rate, 2)
+result = contract._tz_wcf_gross_amount(categories.TZ_GROSS)
 </field>
             <field name="appears_on_payslip">False</field>
             <field name="account_debit" ref="l10n_tz.account_account_520400"/>
