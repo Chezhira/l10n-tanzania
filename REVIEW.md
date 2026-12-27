@@ -1,0 +1,3 @@
+# Payroll integration hold
+
+No statutory determination has been made. The localisation uses gross remuneration. The separate payroll module includes basic pay, housing and transport for regular pay and basic pay for final pay. At an illustrative 0.5%, basic pay of 1,000,000 plus variable pay of 100,000 yields 5,500 versus 5,000. The legacy toolkit uses gross. Keep these implementations separate until the payroll owner supplies the applicable rule, effective dates and approved treatment for variable and final pay. The existing zero-rate default remains in place pending policy review. Test the day before and on each effective date, rounding ties, reversals and both salary structures in isolated Odoo before deployment. Upgrade Python and XML together.
